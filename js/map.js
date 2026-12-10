@@ -9,11 +9,11 @@ export const REF = {};
 const BASES = [
   { id: 'satn', name: 'Satélite con vías y nombres', sw: 'linear-gradient(135deg,#3d4a2f,#7a6a45)', lite: false, tiles: true,
     make: () => L.layerGroup([
-      L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, className: 'tl-sat', attribution: 'Imágenes © Esri, Maxar, Earthstar · Vías © Esri, HERE, OSM' }),
-      L.tileLayer(ESRI + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }),
-      L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 })]) },
+      L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 17, className: 'tl-sat', attribution: 'Imágenes © Esri, Maxar, Earthstar · Vías © Esri, HERE, OSM' }),
+      L.tileLayer(ESRI + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18 }),
+      L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18 })]) },
   { id: 'sat', name: 'Satélite', sw: 'linear-gradient(135deg,#26331f,#5a5236)', lite: false, tiles: true,
-    make: () => L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, className: 'tl-sat', attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics' }) },
+    make: () => L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 17, className: 'tl-sat', attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics' }) },
   { id: 'osm', name: 'OSM Estándar', sw: 'linear-gradient(135deg,#f2efe9,#d7e8c4)', lite: true, tiles: true,
     make: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© colaboradores de OpenStreetMap' }) },
   { id: 'hot', name: 'OSM Humanitario', sw: 'linear-gradient(135deg,#f4ead8,#e9b48a)', lite: true, tiles: true,
@@ -32,7 +32,7 @@ function hotRegions() { return new Set(S.points.filter(p => p.estado === 'interr
 
 export function initMap(refs) {
   Object.assign(REF, refs);
-  map = L.map('map', { zoomControl: false, zoomSnap: 0.25, worldCopyJump: false, attributionControl: true, minZoom: 4, maxZoom: 18, maxBounds: [[-25, -95], [5, -55]] });
+  map = L.map('map', { zoomControl: false, zoomSnap: 0.25, worldCopyJump: false, attributionControl: true, minZoom: 4, maxZoom: 19, maxBounds: [[-25, -95], [5, -55]] });
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   map.createPane('ref'); map.getPane('ref').style.zIndex = 420; map.getPane('ref').style.pointerEvents = 'none';

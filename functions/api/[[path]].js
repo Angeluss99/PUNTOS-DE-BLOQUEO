@@ -20,7 +20,11 @@ export async function onRequest(ctx) {
     const needAdmin = () => user && user.role === 'admin' ? null : fail('Solo el administrador puede hacer esto', 403);
 
     // ---------- públicas ----------
-    if (M === 'GET' && path === 'state') return getState(env, user, new URL(req.url).searchParams.get('event'));
+    if (M === 'GET' && path === 'state') {
+      const evq = new URL(req.url).searchParams.get('event');
+      if (!evq) await autoSeed(env, req);
+      return getState(env, user, evq);
+    }
     if (M === 'GET' && path === 'me') {
       const c = await env.DB.prepare('SELECT COUNT(*) n FROM users').first();
       return json({ user, setup: c.n === 0, maxPhotos: MAX_PHOTOS, photoStore: env.PHOTOS ? 'r2' : env.FOTOS ? 'd1' : null });
@@ -96,18 +100,10 @@ export async function onRequest(ctx) {
       return json({ ok: true, id: r.meta.last_row_id });
     }
     if (M === 'POST' && path === 'import') {
-      const b = await body(req); const ev = await activeEvent(env); let n = 0, skipped = 0;
-      const norm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-      const have = new Set((await env.DB.prepare('SELECT titulo FROM features WHERE event_id = ?').bind(ev.id).all()).results.map(r => norm(r.titulo)));
-      for (const p of (b.puntos || []).slice(0, 300)) {
-        if (have.has(norm(p.titulo))) { skipped++; continue; }
-        const { f } = cleanFeature({ ...p, kind: 'punto', km: p.km || '', detenidos: p.detenidos || '' }); if (!f) continue;
-        await env.DB.prepare('INSERT INTO features (event_id, kind, estado, tipo, titulo, descripcion, region, distrito, via, km, detenidos, t, t_tipo, lat, lon, geom, gps, corredor, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-          .bind(ev.id, f.kind, f.estado, f.tipo, f.titulo, f.descripcion, f.region, f.distrito, f.via, f.km, f.detenidos, f.t, f.t_tipo, f.lat, f.lon, null, f.gps, f.corredor, user.username).run(); n++;
-      }
-      if (b.title) await env.DB.prepare('UPDATE events SET title = ? WHERE id = ?').bind(String(b.title).slice(0, 120), ev.id).run();
-      await audit(env, user, 'cargó puntos del reporte', `${n} nuevos, ${skipped} ya estaban`);
-      return json({ ok: true, n, skipped });
+      const b = await body(req);
+      const r = await importPoints(env, user.username, b.puntos, b.title);
+      await audit(env, user, 'cargó puntos del reporte', `${r.n} nuevos, ${r.skipped} ya estaban`);
+      return json({ ok: true, ...r });
     }
     if (seg[0] === 'features' && seg[1] && !seg[2]) {
       const id = +seg[1]; const old = await env.DB.prepare('SELECT * FROM features WHERE id = ?').bind(id).first(); if (!old) return fail('No existe', 404);
@@ -210,6 +206,39 @@ export async function onRequest(ctx) {
   } catch (err) {
     return json({ error: 'Error del servidor', detail: String(err && err.message || err).slice(0, 200) }, 500);
   }
+}
+
+async function importPoints(env, username, puntos, title) {
+  const ev = await activeEvent(env); let n = 0, skipped = 0;
+  const norm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const have = new Set((await env.DB.prepare('SELECT titulo FROM features WHERE event_id = ?').bind(ev.id).all()).results.map(r => norm(r.titulo)));
+  for (const p of (puntos || []).slice(0, 300)) {
+    if (have.has(norm(p.titulo))) { skipped++; continue; }
+    const { f } = cleanFeature({ ...p, kind: 'punto', km: p.km || '', detenidos: p.detenidos || '' }); if (!f) continue;
+    await env.DB.prepare('INSERT INTO features (event_id, kind, estado, tipo, titulo, descripcion, region, distrito, via, km, detenidos, t, t_tipo, lat, lon, geom, gps, corredor, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .bind(ev.id, f.kind, f.estado, f.tipo, f.titulo, f.descripcion, f.region, f.distrito, f.via, f.km, f.detenidos, f.t, f.t_tipo, f.lat, f.lon, null, f.gps, f.corredor, username).run();
+    have.add(norm(p.titulo)); n++;
+  }
+  if (title && (!ev.title || ev.title === 'Nuevo evento')) await env.DB.prepare('UPDATE events SET title = ? WHERE id = ?').bind(String(title).slice(0, 120), ev.id).run();
+  return { n, skipped };
+}
+
+// Carga sola los puntos de data/bloqueos.json una vez por cada versión del reporte
+// (campo "actualizado"). Si luego limpias el mapa, no vuelven hasta que haya un reporte nuevo.
+async function autoSeed(env, req) {
+  try {
+    if (!env.ASSETS) return;
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)').run();
+    const r = await env.ASSETS.fetch(new URL('/data/bloqueos.json', req.url));
+    if (!r.ok) return;
+    const d = await r.json(); const ver = String(d.actualizado || '');
+    if (!ver || !Array.isArray(d.puntos)) return;
+    const row = await env.DB.prepare("SELECT v FROM kv WHERE k = 'reporte'").first();
+    if (row && row.v === ver) return;
+    await env.DB.prepare("INSERT INTO kv (k, v) VALUES ('reporte', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(ver).run();
+    const { n, skipped } = await importPoints(env, 'reporte', d.puntos, d.tema);
+    await audit(env, { username: 'sistema' }, 'cargó el reporte del día', `${n} nuevos, ${skipped} ya estaban (${ver})`);
+  } catch (e) { /* si falla, el mapa sigue funcionando */ }
 }
 
 async function getState(env, user, evId) {
