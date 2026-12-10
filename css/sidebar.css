@@ -96,3 +96,6 @@
 .side-foot summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px;display:flex;align-items:center}
 .side-foot ul{margin:6px 0 0;padding-left:16px}
 .side-foot a{color:var(--brand2)}
+
+.empty .imp{display:flex;margin:12px auto 8px;min-height:42px}
+.empty small{display:block;color:var(--mut2)}

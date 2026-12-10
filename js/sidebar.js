@@ -86,7 +86,7 @@ function renderList() {
       <span class="cr"><span>${esc(p.region)}</span>${p.km ? `<span>· km ${esc(p.km)}</span>` : ''}</span>
       <h3>${esc(p.titulo)}</h3><span class="cv">${esc(p.via || (p.kind !== 'punto' ? KINDS[p.kind] : ''))}</span>
       <span class="cm"><span class="pill" style="--pb:${st.bg};--pc:${st.c}"><i></i>${st.k}</span><span class="muted">${fmtT(p.t)}</span>${n ? `<span class="ph-n">${svg('cam')}${n}</span>` : ''}</span></span></button>`;
-  }).join('') : `<div class="empty">${S.feats.length ? 'No hay alertas con estos filtros.' : (canEdit() ? 'Evento en blanco. Usa la barra de edición para añadir puntos, tramos o zonas.' : 'Sin alertas registradas por ahora.')}</div>`;
+  }).join('') : `<div class="empty">${S.feats.length ? 'No hay alertas con estos filtros.' : (canEdit() ? 'El mapa está en blanco.<button type="button" class="btn pri imp" data-import>Cargar los puntos del reporte del día</button><small>O usa la barra de edición para añadir puntos, tramos o zonas.</small>' : 'Sin alertas registradas por ahora.')}</div>`;
   $('list').onclick = e => { const c = e.target.closest('.card'); if (!c) return; if (mobile()) sheet(false); openPoint(c.dataset.id); };
 }
 

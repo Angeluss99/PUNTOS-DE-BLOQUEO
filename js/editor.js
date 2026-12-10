@@ -11,6 +11,7 @@ let reload;
 const T_TIPOS = ['Reporte', 'Alerta SUTRAN', 'Foto de campo', 'Reporte de campo', 'Reporte de prensa', 'Inicio del bloqueo', 'Convocatoria'];
 
 export function initEditor(o) {
+  document.addEventListener('click', ev => { const b = ev.target.closest('[data-import]'); if (b && canEdit()) { b.disabled = true; doImport().finally(() => { b.disabled = false; }); } });
   reload = async () => { await o.reload(); renderChrome(); };
   Photos.reload = reload;
   renderChrome();
