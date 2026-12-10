@@ -1,0 +1,30 @@
+[
+ {
+  "nombre": "Las Bambas",
+  "operador": "MMG",
+  "lat": -14.05,
+  "lon": -72.31,
+  "nota": "Mina de cobre · origen del corredor minero"
+ },
+ {
+  "nombre": "Constancia",
+  "operador": "Hudbay",
+  "lat": -14.45,
+  "lon": -71.78,
+  "nota": "Mina de cobre · Chumbivilcas"
+ },
+ {
+  "nombre": "Antapaccay",
+  "operador": "Glencore",
+  "lat": -14.92,
+  "lon": -71.36,
+  "nota": "Mina de cobre · Espinar"
+ },
+ {
+  "nombre": "Puerto de Matarani",
+  "operador": "TISUR",
+  "lat": -17.0,
+  "lon": -72.11,
+  "nota": "Destino del concentrado"
+ }
+]

@@ -1,0 +1,480 @@
+{
+ "actualizado": "2026-12-10T10:00",
+ "ventana_desde": "2026-12-09T00:00",
+ "tema": "Paro de mineros informales por el Reinfo",
+ "puntos": [
+  {
+   "id": "la-libertad-cerro-blanco-laredo",
+   "estado": "interrumpido",
+   "tipo": "bloqueo",
+   "region": "La Libertad",
+   "titulo": "Cerro Blanco, Laredo",
+   "via": "PE-10A Trujillo–Agallpampa–Quiruvilca",
+   "km": "21",
+   "distrito": "Laredo · Trujillo",
+   "lat": -8.05,
+   "lon": -78.88,
+   "gps": false,
+   "t": "2026-12-10T08:42",
+   "t_tipo": "Alerta SUTRAN",
+   "detenidos": null,
+   "descripcion": "Concentración de mineros impide el tránsito en ambos sentidos. PNP vigila la zona.",
+   "corredor": false,
+   "fuentes": [
+    "c1",
+    "bu"
+   ]
+  },
+  {
+   "id": "la-libertad-shorey-grande-quiruvilca",
+   "estado": "interrumpido",
+   "tipo": "bloqueo",
+   "region": "La Libertad",
+   "titulo": "Shorey Grande, Quiruvilca",
+   "via": "Shorey–Huamachuco",
+   "km": "121",
+   "distrito": "Quiruvilca · Santiago de Chuco",
+   "lat": -7.938,
+   "lon": -78.29,
+   "gps": false,
+   "t": "2026-12-10T01:27",
+   "t_tipo": "Alerta SUTRAN",
+   "detenidos": "7 de pasajeros · 4 de carga",
+   "descripcion": "Viajeros caminan más de una hora para trasbordar (COER).",
+   "corredor": false,
+   "fuentes": [
+    "c1",
+    "cos",
+    "d2"
+   ]
+  },
+  {
+   "id": "la-libertad-pampa-de-la-julia-quiruvilca",
+   "estado": "interrumpido",
+   "tipo": "bloqueo",
+   "region": "La Libertad",
+   "titulo": "Pampa de la Julia, Quiruvilca",
+   "via": "PE-3N Longitudinal de la Sierra Norte",
+   "km": "130",
+   "distrito": "Quiruvilca · Santiago de Chuco",
+   "lat": -7.905,
+   "lon": -78.23,
+   "gps": false,
+   "t": "2026-12-10T08:49",
+   "t_tipo": "Corte SUTRAN",
+   "detenidos": "3 de pasajeros · 13 de carga",
+   "descripcion": "Interrumpido en ambos sentidos. Corta el acceso a Huamachuco y Santiago de Chuco.",
+   "corredor": false,
+   "fuentes": [
+    "c1",
+    "d1",
+    "d2"
+   ]
+  },
+  {
+   "id": "la-libertad-lomas-del-viento-agallpampa-otuzco",
+   "estado": "latente",
+   "tipo": "concentracion",
+   "region": "La Libertad",
+   "titulo": "Lomas del Viento, Agallpampa (Otuzco)",
+   "via": "Vía a la sierra liberteña",
+   "km": null,
+   "distrito": "Agallpampa · Otuzco",
+   "lat": -7.955,
+   "lon": -78.48,
+   "gps": false,
+   "t": "2026-12-10T06:00",
+   "t_tipo": "Anunciado",
+   "detenidos": null,
+   "descripcion": "Mineros de Otuzco anunciaron concentrarse aquí; podría cerrar por completo el paso a Huamachuco y Santiago de Chuco.",
+   "corredor": false,
+   "fuentes": [
+    "d1",
+    "d2"
+   ]
+  },
+  {
+   "id": "ica-puente-rio-grande-palpa",
+   "estado": "restringido",
+   "tipo": "bloqueo",
+   "region": "Ica",
+   "titulo": "Puente Río Grande, Palpa",
+   "via": "Panamericana Sur (PE-1S)",
+   "km": "395",
+   "distrito": "Rio Grande · Palpa",
+   "lat": -14.522,
+   "lon": -75.199,
+   "gps": false,
+   "t": "2026-12-10T00:55",
+   "t_tipo": "Alerta SUTRAN",
+   "detenidos": "38 de pasajeros",
+   "descripcion": "Interrumpido en ambos sentidos; pase vehicular de 5:00 a 6:00 a. m. PNP en el lugar.",
+   "corredor": false,
+   "fuentes": [
+    "c1",
+    "rpp",
+    "inf"
+   ]
+  },
+  {
+   "id": "ica-ingreso-a-el-ingenio",
+   "estado": "interrumpido",
+   "tipo": "bloqueo",
+   "region": "Ica",
+   "titulo": "Ingreso a El Ingenio",
+   "via": "Panamericana Sur (PE-1S)",
+   "km": "419",
+   "distrito": "El Ingenio · Nazca",
+   "lat": -14.65,
+   "lon": -75.062,
+   "gps": false,
+   "t": "2026-12-10T07:30",
+   "t_tipo": "Reporte de prensa",
+   "detenidos": null,
+   "descripcion": "Nuevo bloqueo con parte de unos 500 mineros.",
+   "corredor": false,
+   "fuentes": [
+    "bu"
+   ]
+  },
+  {
+   "id": "ica-ingreso-a-nasca",
+   "estado": "interrumpido",
+   "tipo": "bloqueo",
+   "region": "Ica",
+   "titulo": "Ingreso a Nasca",
+   "via": "Panamericana Sur (PE-1S)",
+   "km": "440",
+   "distrito": "Nazca · Nazca",
+   "lat": -14.782,
+   "lon": -74.975,
+   "gps": false,
+   "t": "2026-12-10T07:30",
+   "t_tipo": "Reporte de prensa",
+   "detenidos": null,
+   "descripcion": "Nuevo bloqueo con parte de unos 500 mineros. Podría ser el mismo foco que el km 449 de SUTRAN.",
+   "corredor": false,
+   "fuentes": [
+    "bu"
+   ]
+  },
+  {
+   "id": "ica-nasca",
+   "estado": "restringido",
+   "tipo": "bloqueo",
+   "region": "Ica",
+   "titulo": "Nasca",
+   "via": "Panamericana Sur (PE-1S)",
+   "km": "449",
+   "distrito": "Nazca · Nazca",
+   "lat": -14.835,
+   "lon": -74.935,
+   "gps": false,
+   "t": "2026-12-10T08:49",
+   "t_tipo": "Alerta SUTRAN",
+   "detenidos": null,
+   "descripcion": "Interrumpido en ambos sentidos; treguas de pase cada tres horas. Advierten paro sin treguas si no hay respuesta.",
+   "corredor": false,
+   "fuentes": [
+    "c1",
+    "d1"
+   ]
+  },
+  {
+   "id": "ayacucho-lucanas",
+   "estado": "interrumpido",
+   "tipo": "bloqueo",
+   "region": "Ayacucho",
+   "titulo": "Lucanas",
+   "via": "PE-30A Nasca–Puquio–Abancay",
+   "km": "128",
+   "distrito": "Lucanas · Lucanas",
+   "lat": -14.65,
+   "lon": -74.33,
+   "gps": false,
+   "t": "2026-12-09T00:00",
+   "t_tipo": "Reporte desde",
+   "detenidos": "17 de pasajeros · 7 de carga",
+   "descripcion": "Interrumpido en ambos sentidos. Paro indefinido.",
+   "corredor": false,
+   "fuentes": [
+    "c1",
+    "ges",
+    "d1"
+   ]
+  },
+  {
+   "id": "apurimac-puente-sahuinto-lambrama",
+   "estado": "interrumpido",
+   "tipo": "bloqueo",
+   "region": "Apurímac",
+   "titulo": "Puente Sahuinto, Lambrama",
+   "via": "Nasca–Puquio–Abancay",
+   "km": "443+750",
+   "distrito": "Lambrama · Abancay",
+   "lat": -13.74,
+   "lon": -72.88,
+   "gps": false,
+   "t": "2026-12-10T09:07",
+   "t_tipo": "Reporte",
+   "detenidos": "3 de pasajeros · 4 de carga",
+   "descripcion": "Bloqueo en ambos sentidos. Corta Abancay con Chalhuanca/costa y con Andahuaylas/Ayacucho.",
+   "corredor": false,
+   "fuentes": [
+    "c1",
+    "bu",
+    "d1",
+    "d2"
+   ]
+  },
+  {
+   "id": "apurimac-puente-sayhua-mara",
+   "estado": "interrumpido",
+   "tipo": "bloqueo",
+   "region": "Apurímac",
+   "titulo": "Puente Sayhua, Mara",
+   "via": "Vía HHR, corredor minero",
+   "km": null,
+   "distrito": "Mara · Cotabambas",
+   "lat": -14.0723,
+   "lon": -72.0683,
+   "gps": true,
+   "t": "2026-12-10T09:31",
+   "t_tipo": "Foto de campo",
+   "detenidos": null,
+   "descripcion": "Unos 50 mineros informales continúan con el bloqueo del puente; la Policía constata la medida.",
+   "corredor": true,
+   "fuentes": [
+    "d3"
+   ]
+  },
+  {
+   "id": "cusco-pumapuquio-capacmarca",
+   "estado": "latente",
+   "tipo": "concentracion",
+   "region": "Cusco",
+   "titulo": "Pumapuquio, Capacmarca",
+   "via": "Vía HHR, corredor minero",
+   "km": null,
+   "distrito": "Capacmarca · Chumbivilcas",
+   "lat": -14.0544,
+   "lon": -72.0004,
+   "gps": true,
+   "t": "2026-12-10T09:00",
+   "t_tipo": "Foto de campo",
+   "detenidos": null,
+   "descripcion": "Tránsito normal con resguardo policial (PNP en el lugar), pero persiste el riesgo de bloqueo por mineros informales cercanos.",
+   "corredor": true,
+   "fuentes": [
+    "d3"
+   ]
+  },
+  {
+   "id": "cusco-c-p-wincho-chamaca",
+   "estado": "latente",
+   "tipo": "concentracion",
+   "region": "Cusco",
+   "titulo": "C.P. Wincho, Chamaca",
+   "via": "Vía HHR, corredor minero",
+   "km": null,
+   "distrito": "Chamaca · Chumbivilcas",
+   "lat": -14.397,
+   "lon": -71.96,
+   "gps": false,
+   "t": "2026-12-10T09:15",
+   "t_tipo": "Reporte de campo",
+   "detenidos": null,
+   "descripcion": "Quedan neumáticos en la vía; los particulares circulan con normalidad. Mineros informales se desplazan en unidades hacia Velille.",
+   "corredor": true,
+   "fuentes": [
+    "d3"
+   ]
+  },
+  {
+   "id": "cusco-desvio-a-minera-hudbay-velille",
+   "estado": "interrumpido",
+   "tipo": "bloqueo",
+   "region": "Cusco",
+   "titulo": "Desvío a minera Hudbay, Velille",
+   "via": "Vía HHR, corredor minero",
+   "km": null,
+   "distrito": "Velille · Chumbivilcas",
+   "lat": -14.505,
+   "lon": -71.82,
+   "gps": false,
+   "t": "2026-12-10T09:20",
+   "t_tipo": "Reporte de campo",
+   "detenidos": null,
+   "descripcion": "Unos 300 mineros informales bloquean el tránsito en ambos sentidos en el desvío hacia la minera Hudbay (Constancia).",
+   "corredor": true,
+   "fuentes": [
+    "d3"
+   ]
+  },
+  {
+   "id": "arequipa-puente-ocona-camana",
+   "estado": "interrumpido",
+   "tipo": "bloqueo",
+   "region": "Arequipa",
+   "titulo": "Puente Ocoña, Camaná",
+   "via": "Panamericana Sur (PE-1S)",
+   "km": "782",
+   "distrito": "Ocoña · Camana",
+   "lat": -16.425,
+   "lon": -73.112,
+   "gps": false,
+   "t": "2026-12-09T06:58",
+   "t_tipo": "Bloqueo desde",
+   "detenidos": null,
+   "descripcion": "Unos mil mineros y 30–50 policías; llegaron refuerzos policiales en la madrugada. Aperturas de 1 a 1,5 h cada cinco horas.",
+   "corredor": false,
+   "fuentes": [
+    "c1",
+    "bu",
+    "d1"
+   ]
+  },
+  {
+   "id": "arequipa-km-48-la-joya-la-balanza",
+   "estado": "interrumpido",
+   "tipo": "bloqueo",
+   "region": "Arequipa",
+   "titulo": "Km 48, La Joya (La Balanza)",
+   "via": "Panamericana Sur (PE-1S), acceso a Arequipa",
+   "km": "48",
+   "distrito": "La Joya · Arequipa",
+   "lat": -16.505,
+   "lon": -71.87,
+   "gps": false,
+   "t": "2026-12-10T08:38",
+   "t_tipo": "Reporte",
+   "detenidos": null,
+   "descripcion": "Unos 100 mineros de El Pedregal, Yuramayo, Matarani y La Joya; bloqueo humano, pasajeros caminan para trasbordar. Tregua desde 8:30 a. m. para unidades varadas. Afecta salida a Mollendo, Moquegua, Tacna y la vía Repartición–Juliaca.",
+   "corredor": false,
+   "fuentes": [
+    "cor",
+    "d1"
+   ]
+  },
+  {
+   "id": "arequipa-chala-tramo-aticochala",
+   "estado": "latente",
+   "tipo": "concentracion",
+   "region": "Arequipa",
+   "titulo": "Chala / tramo Ático–Chala",
+   "via": "Panamericana Sur (PE-1S), Caravelí",
+   "km": null,
+   "distrito": "Chala · Caraveli",
+   "lat": -15.858,
+   "lon": -74.246,
+   "gps": false,
+   "t": "2026-12-10T07:00",
+   "t_tipo": "Reporte de prensa",
+   "detenidos": null,
+   "descripcion": "Mineros concentrados en Chala sin bloquear la vía; protestas con treguas en el tramo Ático–Chala.",
+   "corredor": false,
+   "fuentes": [
+    "bu",
+    "ec"
+   ]
+  },
+  {
+   "id": "lima-puente-ricardo-palma-av-abancay-cercado",
+   "estado": "latente",
+   "tipo": "concentracion",
+   "region": "Lima",
+   "titulo": "Puente Ricardo Palma / av. Abancay, Cercado",
+   "via": "Movilización urbana",
+   "km": null,
+   "distrito": "Lima · Lima",
+   "lat": -12.047,
+   "lon": -77.027,
+   "gps": false,
+   "t": "2026-12-10T09:30",
+   "t_tipo": "Reporte de prensa",
+   "detenidos": null,
+   "descripcion": "Ingreso a la av. Abancay reportado como cerrado por la protesta. Concentración de delegaciones de Ayacucho, Arequipa y Junín; desvíos en rutas del Metropolitano.",
+   "corredor": false,
+   "fuentes": [
+    "car",
+    "met"
+   ]
+  },
+  {
+   "id": "puno-juliaca-y-puno",
+   "estado": "programado",
+   "tipo": "anuncio",
+   "region": "Puno",
+   "titulo": "Juliaca y Puno",
+   "via": "Movilización regional",
+   "km": null,
+   "distrito": "Juliaca · San Roman",
+   "lat": -15.5,
+   "lon": -70.133,
+   "gps": false,
+   "t": "2026-12-11T08:00",
+   "t_tipo": "Convocatoria",
+   "detenidos": null,
+   "descripcion": "Unos 15 mil mineros de La Rinconada y Lunar de Oro (Ananea) suspenden labores desde hoy y anuncian tomar Juliaca y Puno mañana. Prever bloqueos en accesos a Juliaca.",
+   "corredor": false,
+   "fuentes": [
+    "d1",
+    "ec"
+   ]
+  }
+ ],
+ "fuentes": {
+  "c1": {
+   "titulo": "Diario Correo, alertas SUTRAN (8:49 a. m.)",
+   "url": "https://diariocorreo.pe/peru/mineros-bloquean-carreteras-en-la-libertad-ica-ayacucho-apurimac-y-arequipa-sutran-noticia/"
+  },
+  "bu": {
+   "titulo": "El Búho, 10/12/2026",
+   "url": "https://elbuho.pe/2026/12/mineros-artesanales-e-informales-mantienen-bloqueos-y-restricciones-en-panamericana-sur-y-otras-vias-del-pais/"
+  },
+  "rpp": {
+   "titulo": "RPP, 10/12/2026",
+   "url": "https://rpp.pe/peru/actualidad/mineros-artesanales-mantienen-bloqueo-en-la-panamericana-sur-madre-camino-5-kilometros-por-cita-medica-de-su-bebe-noticia-1722086"
+  },
+  "inf": {
+   "titulo": "Infobae, 09/12/2026",
+   "url": "https://www.infobae.com/peru/2026/12/09/mineros-informales-bloquean-la-panamericana-sur-en-ica-y-arequipa-pasajeros-y-transportistas-permanecen-varados/"
+  },
+  "ges": {
+   "titulo": "Gestión",
+   "url": "https://gestion.pe/peru/politica/mineros-artesanales-bloquean-la-via-nascapuquioabancay-piden-ampliar-el-reinfo-noticia/"
+  },
+  "ec": {
+   "titulo": "El Comercio",
+   "url": "https://elcomercio.pe/lima/sucesos/mineros-informales-inician-paro-nacional-indefinido-con-bloqueos-de-carreteras-en-regiones-tras-aprobacion-de-ley-mape-ultimas-noticia"
+  },
+  "met": {
+   "titulo": "Gestión (desvíos Metropolitano)",
+   "url": "https://gestion.pe/peru/metropolitano-estas-son-las-rutas-con-desvios-temporales-por-protestas-en-el-centro-de-lima-por-mineros-noticia/"
+  },
+  "car": {
+   "titulo": "Caretas, 10/12/2026",
+   "url": "https://caretas.pe/sociedad/cierran-ingreso-a-la-av-abancay-mineros-informales-protestan-por-culminacion-del-reinfo/"
+  },
+  "cor": {
+   "titulo": "Diario Correo Arequipa, 10/12/2026 8:51",
+   "url": "https://diariocorreo.pe/edicion/arequipa/mineros-loquean-la-panamericana-sur-en-ocona-y-km-48-en-arequipa-noticia/"
+  },
+  "cos": {
+   "titulo": "Cosmos TV, 10/12/2026",
+   "url": "https://cosmos.pe/332318/la-libertad-bloqueo-de-mineros-afecta-transito-hacia-la-sierra-y-deja-pasajeros-varados-en-quiruvilca"
+  },
+  "d1": {
+   "titulo": "Reporte interno (puntos de bloqueo)",
+   "url": null
+  },
+  "d2": {
+   "titulo": "Reporte interno (noticias del día)",
+   "url": null
+  },
+  "d3": {
+   "titulo": "Reporte de campo con fotos GPS",
+   "url": null
+  }
+ }
+}

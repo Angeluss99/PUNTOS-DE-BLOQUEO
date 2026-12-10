@@ -1,0 +1,253 @@
+import {
+  ensureSchema, json, fail, hashPassword, safeEqual, checkPasswordRules, sessionCookie, clearCookie, createSession,
+  currentUser, endSession, trustedWrite, audit, cleanFeature, activeEvent, MAX_PHOTOS
+} from '../_lib/core.js';
+
+const body = async req => { try { return await req.json(); } catch { return {}; } };
+const now = () => Math.floor(Date.now() / 1000);
+
+export async function onRequest(ctx) {
+  const { request: req, env, params } = ctx;
+  if (!env.DB) return fail('sin_backend', 503);
+  try {
+    await ensureSchema(env);
+    if (!trustedWrite(req)) return fail('Petición no permitida', 403);
+    const seg = (params.path || []);
+    const path = seg.join('/');
+    const M = req.method;
+    const user = await currentUser(req, env);
+    const needUser = () => user ? null : fail('Inicia sesión para editar', 401);
+    const needAdmin = () => user && user.role === 'admin' ? null : fail('Solo el administrador puede hacer esto', 403);
+
+    // ---------- públicas ----------
+    if (M === 'GET' && path === 'state') return getState(env, user, new URL(req.url).searchParams.get('event'));
+    if (M === 'GET' && path === 'me') {
+      const c = await env.DB.prepare('SELECT COUNT(*) n FROM users').first();
+      return json({ user, setup: c.n === 0, maxPhotos: MAX_PHOTOS });
+    }
+    if (M === 'POST' && path === 'setup') return setup(req, env);
+    if (M === 'POST' && path === 'login') return login(req, env);
+    if (M === 'POST' && path === 'logout') { await endSession(req, env); return json({ ok: true }, 200, { 'set-cookie': clearCookie() }); }
+
+    // ---------- editores ----------
+    let e = needUser(); if (e) return e;
+
+    if (M === 'POST' && path === 'me/password') {
+      const b = await body(req);
+      const u = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(user.id).first();
+      const h = await hashPassword(String(b.current || ''), u.salt);
+      if (!safeEqual(h.hash, u.pass_hash)) return fail('La contraseña actual no es correcta');
+      const r = checkPasswordRules(b.password); if (r) return fail(r);
+      const n = await hashPassword(b.password);
+      await env.DB.prepare('UPDATE users SET pass_hash = ?, salt = ? WHERE id = ?').bind(n.hash, n.salt, user.id).run();
+      await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id).run();
+      const tok = await createSession(env, user.id);
+      await audit(env, user, 'cambió su contraseña');
+      return json({ ok: true }, 200, { 'set-cookie': sessionCookie(tok, req) });
+    }
+
+    if (M === 'PUT' && path === 'event') {
+      const b = await body(req); const ev = await activeEvent(env);
+      const title = String(b.title || '').trim().slice(0, 120) || ev.title, subtitle = String(b.subtitle ?? ev.subtitle).slice(0, 160);
+      await env.DB.prepare("UPDATE events SET title = ?, subtitle = ?, updated_at = datetime('now') WHERE id = ?").bind(title, subtitle, ev.id).run();
+      await audit(env, user, 'editó el evento', `${ev.title} → ${title}`);
+      return json({ ok: true });
+    }
+    if (M === 'POST' && path === 'event/close') {
+      const b = await body(req); const ev = await activeEvent(env);
+      if (b.mode === 'delete') {
+        if ((e = needAdmin())) return e;
+        await deleteEvent(env, ev.id);
+        await audit(env, user, 'borró definitivamente el evento', ev.title);
+      } else {
+        await env.DB.prepare("UPDATE events SET status = 'archivado', closed_at = datetime('now') WHERE id = ?").bind(ev.id).run();
+        await audit(env, user, 'archivó el evento', ev.title);
+      }
+      const t = String(b.next_title || '').trim().slice(0, 120) || 'Nuevo evento';
+      await env.DB.prepare('INSERT INTO events (title, subtitle) VALUES (?, ?)').bind(t, String(b.next_subtitle || '').slice(0, 160)).run();
+      await audit(env, user, 'abrió un evento nuevo', t);
+      return json({ ok: true });
+    }
+    if (M === 'GET' && path === 'events') {
+      const r = await env.DB.prepare('SELECT e.*, (SELECT COUNT(*) FROM features f WHERE f.event_id = e.id) n FROM events e ORDER BY e.id DESC LIMIT 200').all();
+      return json({ events: r.results });
+    }
+    if (seg[0] === 'events' && seg[1] && seg[2] === 'reopen' && M === 'POST') {
+      const id = +seg[1]; const ev = await env.DB.prepare('SELECT * FROM events WHERE id = ?').bind(id).first(); if (!ev) return fail('No existe', 404);
+      await env.DB.prepare("UPDATE events SET status = 'archivado', closed_at = datetime('now') WHERE status = 'activo'").run();
+      await env.DB.prepare("UPDATE events SET status = 'activo', closed_at = NULL, updated_at = datetime('now') WHERE id = ?").bind(id).run();
+      await audit(env, user, 'reabrió el evento', ev.title);
+      return json({ ok: true });
+    }
+    if (seg[0] === 'events' && seg[1] && M === 'DELETE') {
+      if ((e = needAdmin())) return e;
+      const id = +seg[1]; const ev = await env.DB.prepare('SELECT * FROM events WHERE id = ?').bind(id).first(); if (!ev) return fail('No existe', 404);
+      if (ev.status === 'activo') return fail('Cierra el evento antes de borrarlo');
+      await deleteEvent(env, id); await audit(env, user, 'borró definitivamente el evento', ev.title);
+      return json({ ok: true });
+    }
+
+    if (M === 'POST' && path === 'features') {
+      const b = await body(req); const { f, error } = cleanFeature(b); if (error) return fail(error);
+      const ev = await activeEvent(env);
+      const r = await env.DB.prepare('INSERT INTO features (event_id, kind, estado, tipo, titulo, descripcion, region, distrito, via, km, detenidos, t, t_tipo, lat, lon, geom, gps, corredor, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .bind(ev.id, f.kind, f.estado, f.tipo, f.titulo, f.descripcion, f.region, f.distrito, f.via, f.km, f.detenidos, f.t, f.t_tipo, f.lat, f.lon, f.geom, f.gps, f.corredor, user.username).run();
+      await audit(env, user, `agregó ${f.kind}`, f.titulo);
+      return json({ ok: true, id: r.meta.last_row_id });
+    }
+    if (M === 'POST' && path === 'import') {
+      const b = await body(req); const ev = await activeEvent(env); let n = 0;
+      for (const p of (b.puntos || []).slice(0, 300)) {
+        const { f } = cleanFeature({ ...p, kind: 'punto', km: p.km || '', detenidos: p.detenidos || '' }); if (!f) continue;
+        await env.DB.prepare('INSERT INTO features (event_id, kind, estado, tipo, titulo, descripcion, region, distrito, via, km, detenidos, t, t_tipo, lat, lon, geom, gps, corredor, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+          .bind(ev.id, f.kind, f.estado, f.tipo, f.titulo, f.descripcion, f.region, f.distrito, f.via, f.km, f.detenidos, f.t, f.t_tipo, f.lat, f.lon, null, f.gps, f.corredor, user.username).run(); n++;
+      }
+      if (b.title) await env.DB.prepare('UPDATE events SET title = ? WHERE id = ?').bind(String(b.title).slice(0, 120), ev.id).run();
+      await audit(env, user, 'importó puntos', `${n} puntos`);
+      return json({ ok: true, n });
+    }
+    if (seg[0] === 'features' && seg[1] && !seg[2]) {
+      const id = +seg[1]; const old = await env.DB.prepare('SELECT * FROM features WHERE id = ?').bind(id).first(); if (!old) return fail('No existe', 404);
+      if (M === 'PUT') {
+        const b = await body(req); const { f, error } = cleanFeature({ ...b, kind: old.kind }); if (error) return fail(error);
+        await env.DB.prepare("UPDATE features SET estado=?, tipo=?, titulo=?, descripcion=?, region=?, distrito=?, via=?, km=?, detenidos=?, t=?, t_tipo=?, lat=?, lon=?, geom=?, gps=?, corredor=?, updated_at=datetime('now'), updated_by=? WHERE id=?")
+          .bind(f.estado, f.tipo, f.titulo, f.descripcion, f.region, f.distrito, f.via, f.km, f.detenidos, f.t, f.t_tipo, f.lat, f.lon, f.geom, f.gps, f.corredor, user.username, id).run();
+        await audit(env, user, `editó ${old.kind}`, old.titulo === f.titulo ? f.titulo : `${old.titulo} → ${f.titulo}`);
+        return json({ ok: true });
+      }
+      if (M === 'DELETE') {
+        const ph = await env.DB.prepare('SELECT r2_key FROM photos WHERE feature_id = ?').bind(id).all();
+        for (const p of ph.results) await env.PHOTOS?.delete(p.r2_key);
+        await env.DB.batch([env.DB.prepare('DELETE FROM photos WHERE feature_id = ?').bind(id), env.DB.prepare('DELETE FROM features WHERE id = ?').bind(id)]);
+        await audit(env, user, `quitó ${old.kind}`, old.titulo);
+        return json({ ok: true });
+      }
+    }
+    if (seg[0] === 'features' && seg[1] && seg[2] === 'photos' && M === 'POST') {
+      if (!env.PHOTOS) return fail('El almacén de fotos no está configurado', 503);
+      const id = +seg[1]; const ft = await env.DB.prepare('SELECT id, titulo FROM features WHERE id = ?').bind(id).first(); if (!ft) return fail('No existe', 404);
+      const c = await env.DB.prepare('SELECT COUNT(*) n FROM photos WHERE feature_id = ?').bind(id).first();
+      if (c.n >= MAX_PHOTOS) return fail(`Máximo ${MAX_PHOTOS} fotos por punto`);
+      const fd = await req.formData(); const file = fd.get('file');
+      if (!file || typeof file === 'string') return fail('Falta la foto');
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return fail('Formato no permitido');
+      if (file.size > 4 * 1024 * 1024) return fail('La foto pesa más de 4 MB');
+      const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+      const key = `f${id}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+      await env.PHOTOS.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
+      await env.DB.prepare('INSERT INTO photos (feature_id, r2_key, created_by) VALUES (?, ?, ?)').bind(id, key, user.username).run();
+      await audit(env, user, 'subió una foto', ft.titulo);
+      return json({ ok: true });
+    }
+    if (seg[0] === 'photos' && seg[1] && M === 'DELETE') {
+      const p = await env.DB.prepare('SELECT p.*, f.titulo FROM photos p JOIN features f ON f.id = p.feature_id WHERE p.id = ?').bind(+seg[1]).first(); if (!p) return fail('No existe', 404);
+      await env.PHOTOS?.delete(p.r2_key);
+      await env.DB.prepare('DELETE FROM photos WHERE id = ?').bind(p.id).run();
+      await audit(env, user, 'quitó una foto', p.titulo);
+      return json({ ok: true });
+    }
+
+    if (M === 'GET' && path === 'audit') {
+      const r = await env.DB.prepare('SELECT * FROM audit ORDER BY id DESC LIMIT 150').all();
+      return json({ items: r.results });
+    }
+
+    // ---------- administrador ----------
+    if (path === 'users' || seg[0] === 'users') {
+      if ((e = needAdmin())) return e;
+      if (M === 'GET' && path === 'users') {
+        const r = await env.DB.prepare('SELECT id, username, name, role, active, created_at FROM users ORDER BY id').all();
+        return json({ users: r.results });
+      }
+      if (M === 'POST' && path === 'users') {
+        const b = await body(req); const un = String(b.username || '').trim().toLowerCase();
+        if (!/^[a-z0-9._-]{3,30}$/.test(un)) return fail('Usuario: 3 a 30 letras, números, punto o guion');
+        const r = checkPasswordRules(b.password); if (r) return fail(r);
+        const ex = await env.DB.prepare('SELECT id FROM users WHERE username = ?').bind(un).first(); if (ex) return fail('Ese usuario ya existe');
+        const h = await hashPassword(b.password);
+        await env.DB.prepare('INSERT INTO users (username, name, pass_hash, salt, role) VALUES (?, ?, ?, ?, ?)').bind(un, String(b.name || '').slice(0, 80), h.hash, h.salt, b.role === 'admin' ? 'admin' : 'editor').run();
+        await audit(env, user, 'creó el usuario', un);
+        return json({ ok: true });
+      }
+      if (M === 'PUT' && seg[1]) {
+        const id = +seg[1], b = await body(req);
+        const u = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first(); if (!u) return fail('No existe', 404);
+        if (id === user.id && (b.active === false || b.role === 'editor')) return fail('No puedes quitarte tu propio acceso de administrador');
+        if (b.password) { const r = checkPasswordRules(b.password); if (r) return fail(r); const h = await hashPassword(b.password); await env.DB.prepare('UPDATE users SET pass_hash = ?, salt = ? WHERE id = ?').bind(h.hash, h.salt, id).run(); await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run(); }
+        if (b.active !== undefined) { await env.DB.prepare('UPDATE users SET active = ? WHERE id = ?').bind(b.active ? 1 : 0, id).run(); if (!b.active) await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run(); }
+        if (b.role) await env.DB.prepare('UPDATE users SET role = ? WHERE id = ?').bind(b.role === 'admin' ? 'admin' : 'editor', id).run();
+        if (b.name !== undefined) await env.DB.prepare('UPDATE users SET name = ? WHERE id = ?').bind(String(b.name).slice(0, 80), id).run();
+        await audit(env, user, 'modificó el usuario', `${u.username}${b.password ? ' (nueva contraseña)' : ''}${b.active === false ? ' (desactivado)' : b.active === true ? ' (activado)' : ''}`);
+        return json({ ok: true });
+      }
+    }
+    return fail('Ruta no encontrada', 404);
+  } catch (err) {
+    return json({ error: 'Error del servidor', detail: String(err && err.message || err).slice(0, 200) }, 500);
+  }
+}
+
+async function getState(env, user, evId) {
+  let ev;
+  if (evId && user) ev = await env.DB.prepare('SELECT * FROM events WHERE id = ?').bind(+evId).first();
+  if (!ev) ev = await activeEvent(env);
+  const fs = await env.DB.prepare('SELECT * FROM features WHERE event_id = ? ORDER BY id').bind(ev.id).all();
+  const ph = await env.DB.prepare('SELECT p.id, p.feature_id, p.r2_key, p.created_at FROM photos p JOIN features f ON f.id = p.feature_id WHERE f.event_id = ? ORDER BY p.id').bind(ev.id).all();
+  const photos = {};
+  for (const p of ph.results) (photos[p.feature_id] ??= []).push({ id: p.id, url: '/photos/' + p.r2_key, at: p.created_at });
+  const feats = fs.results.map(f => ({ ...f, id: String(f.id), geom: f.geom ? JSON.parse(f.geom) : null, gps: !!f.gps, corredor: !!f.corredor }));
+  const last = feats.reduce((m, f) => f.updated_at > m ? f.updated_at : m, ev.updated_at);
+  return json({ event: ev, features: feats, photos, updated_at: last });
+}
+
+async function deleteEvent(env, id) {
+  const ph = await env.DB.prepare('SELECT p.r2_key FROM photos p JOIN features f ON f.id = p.feature_id WHERE f.event_id = ?').bind(id).all();
+  for (const p of ph.results) await env.PHOTOS?.delete(p.r2_key);
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM photos WHERE feature_id IN (SELECT id FROM features WHERE event_id = ?)').bind(id),
+    env.DB.prepare('DELETE FROM features WHERE event_id = ?').bind(id),
+    env.DB.prepare('DELETE FROM events WHERE id = ?').bind(id)
+  ]);
+}
+
+async function setup(req, env) {
+  const c = await env.DB.prepare('SELECT COUNT(*) n FROM users').first();
+  if (c.n > 0) return fail('El administrador ya fue creado', 403);
+  const b = await body(req);
+  if (!env.SETUP_KEY || !safeEqual(String(b.key || ''), String(env.SETUP_KEY))) return fail('Clave de instalación incorrecta', 403);
+  const un = String(b.username || '').trim().toLowerCase();
+  if (!/^[a-z0-9._-]{3,30}$/.test(un)) return fail('Usuario: 3 a 30 letras, números, punto o guion');
+  const r = checkPasswordRules(b.password); if (r) return fail(r);
+  const h = await hashPassword(b.password);
+  await env.DB.prepare("INSERT INTO users (username, name, pass_hash, salt, role) VALUES (?, ?, ?, ?, 'admin')").bind(un, String(b.name || '').slice(0, 80), h.hash, h.salt).run();
+  const u = await env.DB.prepare('SELECT id FROM users WHERE username = ?').bind(un).first();
+  const tok = await createSession(env, u.id);
+  await audit(env, { username: un }, 'creó la cuenta de administrador');
+  return json({ ok: true }, 200, { 'set-cookie': sessionCookie(tok, req) });
+}
+
+async function login(req, env) {
+  const b = await body(req); const un = String(b.username || '').trim().toLowerCase();
+  const ip = req.headers.get('cf-connecting-ip') || 'x';
+  const keys = [`u:${un}`, `ip:${ip}`];
+  for (const k of keys) {
+    const a = await env.DB.prepare('SELECT * FROM login_attempts WHERE k = ?').bind(k).first();
+    if (a && a.until > now()) return fail(`Demasiados intentos. Espera ${Math.ceil((a.until - now()) / 60)} min`, 429);
+  }
+  const u = await env.DB.prepare('SELECT * FROM users WHERE username = ?').bind(un).first();
+  const h = await hashPassword(String(b.password || ''), u ? u.salt : 'x'.repeat(32));
+  if (!u || !u.active || !safeEqual(h.hash, u.pass_hash)) {
+    for (const k of keys) {
+      const a = await env.DB.prepare('SELECT * FROM login_attempts WHERE k = ?').bind(k).first();
+      const fails = (a && a.until <= now() && a.fails >= 5 ? 0 : (a ? a.fails : 0)) + 1;
+      const until = fails >= 5 ? now() + 15 * 60 : 0;
+      await env.DB.prepare('INSERT INTO login_attempts (k, fails, until) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET fails = excluded.fails, until = excluded.until').bind(k, fails, until).run();
+    }
+    return fail('Usuario o contraseña incorrectos', 401);
+  }
+  await env.DB.prepare('DELETE FROM login_attempts WHERE k IN (?, ?)').bind(...keys).run();
+  await env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now()).run();
+  const tok = await createSession(env, u.id);
+  await audit(env, u, 'inició sesión');
+  return json({ ok: true, user: { id: u.id, username: u.username, name: u.name, role: u.role } }, 200, { 'set-cookie': sessionCookie(tok, req) });
+}
