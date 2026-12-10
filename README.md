@@ -44,8 +44,8 @@ wrangler.example.toml    configuración para pruebas locales
 manifest.webmanifest     instalación como app
 sw.js                    funcionamiento sin señal (red primero)
 _headers                 caché para Cloudflare
-css/  tokens · layout · sidebar · map · popup · overlays · editor · responsive
-js/   config · main · state · util · api · map · markers · sidebar · feed · timeline · photos · editor
+css/  tokens · layout · sidebar · map · popup · overlays · editor · responsive · print
+js/   config · main · state · util · api · map · markers · sidebar · feed · timeline · photos · editor · measure
 data/ bloqueos · capitales · departamentos · distritos · minas · vias
 assets/ logo, favicon e íconos de la app
 ```
@@ -57,5 +57,6 @@ assets/ logo, favicon e íconos de la app
 - Mapas base: Esri World Imagery, World Transportation y Boundaries & Places; OpenStreetMap; OSM Humanitario.
 
 ## Notas
-- Con el modo editor activo, las fotos se guardan en Cloudflare R2 y las ve todo el que abre el mapa. Sin él, se guardan en el dispositivo de cada persona.
+- Con el modo editor activo, las fotos se guardan en la base `FOTOS` de Cloudflare D1 (o en R2 si se conecta `PHOTOS`) y las ve todo el que abre el mapa. Solo los editores pueden subirlas.
+- Las rutas usan el servicio público de OSRM (OpenStreetMap) para seguir la carretera; si no encuentra una vía, se dibujan en línea recta.
 - Las ubicaciones son por kilómetro, puente o localidad; las marcadas **GPS** vienen de fotos de campo.

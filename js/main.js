@@ -8,6 +8,7 @@ import { initFeed } from './feed.js';
 import { initTimeline } from './timeline.js';
 import { Photos, wirePhotos } from './photos.js';
 import { initEditor } from './editor.js';
+import { initMeasure } from './measure.js';
 
 const CFG = window.APP_CONFIG;
 const get = (u, opt) => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); }).catch(e => { if (opt) return null; throw e; });
@@ -18,7 +19,7 @@ async function detectServer() {
     const r = await fetch('/api/me', { credentials: 'same-origin' });
     if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return false;
     const d = await r.json();
-    S.user = d.user; S.setup = d.setup; S.maxPhotos = d.maxPhotos || 5;
+    S.user = d.user; S.setup = d.setup; S.maxPhotos = d.maxPhotos || 5; S.photoStore = d.photoStore;
     return true;
   } catch { return false; }
 }
@@ -67,6 +68,8 @@ async function boot() {
   initTimeline();
   wirePhotos();
   initEditor({ reload: loadData });
+  initMeasure();
+  document.getElementById('bPrint').addEventListener('click', () => { document.getElementById('printTitle')?.remove(); const t = document.createElement('div'); t.id = 'printTitle'; t.innerHTML = `<b></b><span></span>`; t.querySelector('b').textContent = S.event.title || 'Monitor de eventos viales'; t.querySelector('span').textContent = `${S.updated ? 'Actualizado ' + fmtT(S.updated) : ''} · ${S.feats.length} elementos`; document.body.prepend(t); setTimeout(() => window.print(), 100); });
 
   document.getElementById('bHome').addEventListener('click', () => fitAll(S.feats.length ? S.feats : [{ lat: -18.3, lon: -81.3 }, { lat: -0.1, lon: -68.7 }], { maxZoom: 7 }));
   const bl = document.getElementById('bLoc');

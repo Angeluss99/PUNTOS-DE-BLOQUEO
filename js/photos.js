@@ -50,10 +50,10 @@ export const Photos = {
     if (server()) {
       let n = 0; toast('Subiendo fotos…');
       for (const f of files) {
-        try { const blob = await shrink(f); const fd = new FormData(); fd.append('file', new File([blob], 'foto.jpg', { type: 'image/jpeg' })); await api(`features/${pid}/photos`, { method: 'POST', form: fd }); n++; }
+        try { const blob = await shrink(f, 1400, 0.72); const fd = new FormData(); fd.append('file', new File([blob], 'foto.jpg', { type: 'image/jpeg' })); await api(`features/${pid}/photos`, { method: 'POST', form: fd }); n++; }
         catch (e) { toast(e.message || 'No se pudo subir una foto'); }
       }
-      if (n) { await this.reload?.(); emit('photos', pid); toast(n === 1 ? 'Foto añadida' : `${n} fotos añadidas`); }
+      if (n) { await this.reload?.(); emit('photos', pid); toast(n === 1 ? 'Foto añadida' : `${n} fotos añadidas`); this.after?.(); }
       return;
     }
     let n = 0;

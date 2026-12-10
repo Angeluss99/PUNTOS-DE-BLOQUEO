@@ -8,22 +8,28 @@ Todo se hace en **dash.cloudflare.com**, en la misma cuenta donde está el proye
 2. Nombre: `monitor-eventos` → **Create**.
    (No hace falta crear tablas: la app las crea sola la primera vez.)
 
-## 2. Crear el almacén de fotos (R2)
-1. Menú **Storage & databases → R2 Object Storage**. La primera vez Cloudflare pide activar R2 (el plan gratuito incluye 10 GB; puede pedir registrar un medio de pago aunque no cobre).
-2. **Create bucket** → nombre `monitor-fotos` → **Create bucket**. Déjalo **privado** (las fotos se sirven a través del sitio).
+## 2. Crear la base para fotos (D1, sin tarjeta)
+1. **Storage & databases → D1 SQL Database → Create**.
+2. Nombre: `monitor-fotos-db` → **Create**. Es una base aparte: tiene sus propios 500 MB y no usa espacio de tus otros proyectos.
 
-## 3. Conectar ambos al proyecto
-1. **Workers & Pages → puntos-de-bloqueo → Settings → Bindings → Add**.
+## 3. Conectar ambas bases al proyecto
+1. **Workers & Pages → puntos-de-bloqueo → Settings → Bindings (Encuadernaciones) → Add**.
 2. **D1 database** → *Variable name*: `DB` → base: `monitor-eventos` → Save.
-3. **Add → R2 bucket** → *Variable name*: `PHOTOS` → bucket: `monitor-fotos` → Save.
+3. **Add → D1 database** → *Variable name*: `FOTOS` → base: `monitor-fotos-db` → Save.
+   (Opcional, más adelante: si activas R2 con tarjeta, conecta un bucket con el nombre `PHOTOS` y las fotos nuevas irán ahí.)
 
-## 4. Crear la clave de instalación
+## Espacio de fotos
+- Cada foto se comprime en el celular a unos 150–250 KB; 500 MB ≈ 2 500 fotos.
+- Al llegar al **80 %** aparece un aviso amarillo para los editores; al 98 % ya no deja subir más.
+- **Editar → Evento → Espacio de fotos y depuración** muestra el uso y permite al administrador borrar las fotos de eventos archivados o las de más de N días.
+
+## 4. Crear la clave de instalación (si aún no la creaste)
 1. **Settings → Variables and Secrets → Add**.
 2. Tipo **Secret**, nombre `SETUP_KEY`, valor: una frase larga que solo tú conozcas. Save.
    Solo sirve para crear la primera cuenta de administrador.
 
 ## 5. Volver a publicar
-**Deployments →** en el último despliegue, menú **⋯ → Retry deployment**. Los enlaces del paso 3 se aplican desde este despliegue.
+Cada vez que cambies enlaces o variables: **Deployments →** en el último despliegue, menú **⋯ → Retry deployment**. Los enlaces del paso 3 se aplican desde este despliegue.
 
 ## 6. Crear tu cuenta de administrador
 1. Abre `https://puntos-de-bloqueo.pages.dev`. Aparece **Crear la cuenta de administrador**.

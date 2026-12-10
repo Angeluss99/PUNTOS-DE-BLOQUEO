@@ -1,10 +1,10 @@
 // Modo editor: inicio de sesión, barra de edición, formularios, dibujo, eventos, usuarios e historial.
 import { S, emit, on, canEdit } from './state.js';
 import { api } from './api.js';
-import { ESTADOS, ORDER, TIPOS, KINDS, REGIONES, svg, esc, toast, nowLocal, norm, fmtT } from './util.js';
+import { ESTADOS, ORDER, TIPOS, KINDS, REGIONES, svg, esc, toast, nowLocal, norm, fmtT, distKm, fmtKm, fmtMin, simplify } from './util.js';
 import { map, REF } from './map.js';
 import { Photos } from './photos.js';
-import { openPoint } from './markers.js';
+import { openPoint, routeLabels } from './markers.js';
 
 const $ = id => document.getElementById(id);
 let reload;
@@ -17,6 +17,8 @@ export function initEditor(o) {
   on('data', renderChrome);
   on('moved', onMoved);
   wireBar(); wirePopupActions(); wireDraw();
+  $('stoWarn').querySelector('button').addEventListener('click', openStorage);
+  Photos.after = () => checkStorage(true);
   if (S.mode === 'server' && S.setup) setTimeout(openSetup, 400);
 }
 
@@ -31,6 +33,7 @@ function renderChrome() {
   $('edBar').hidden = !canEdit();
   document.querySelectorAll('[data-admin]').forEach(x => x.hidden = !(S.user && S.user.role === 'admin'));
   $('app').classList.toggle('editing', canEdit());
+  if (canEdit()) checkStorage(); else $('stoWarn').hidden = true;
 }
 
 function wireBar() {
@@ -38,7 +41,7 @@ function wireBar() {
     if (!S.user) return S.setup ? openSetup() : openLogin();
     const m = $('userMenu'); m.hidden = !m.hidden; e.stopPropagation();
   });
-  document.addEventListener('click', e => { if (!e.target.closest('#userMenu')) $('userMenu').hidden = true; if (!e.target.closest('.ed-ev')) $('evMenu').hidden = true; });
+  document.addEventListener('click', e => { if (!e.target.closest('#userMenu')) $('userMenu').hidden = true; if (!e.target.closest('.ed-ev')) { $('evMenu').hidden = true; document.querySelectorAll('.ddm').forEach(x => x.hidden = true); } });
   $('bAcc').addEventListener('click', () => {
     if (!S.user) return S.setup ? openSetup() : openLogin();
     const { el, close } = modal(S.user.name || S.user.username, `<div class="frm"><p class="fhint">@${esc(S.user.username)} · ${S.user.role === 'admin' ? 'Administrador' : 'Editor'}</p><button type="button" class="btn ghost" data-p>Cambiar mi contraseña</button><button type="button" class="btn danger" data-o>Cerrar sesión</button></div>`);
@@ -49,15 +52,17 @@ function wireBar() {
   $('umOut').addEventListener('click', async () => { try { await api('logout', { method: 'POST' }); } catch {} S.user = null; S.viewing = null; await reload(); emit('editmode'); toast('Sesión cerrada'); });
   $('edBar').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
-    if (a === 'punto') startPick();
-    if (a === 'tramo' || a === 'zona' || a === 'alterna') startDraw(a);
-    if (a === 'ev') { $('evMenu').hidden = !$('evMenu').hidden; e.stopPropagation(); }
+    if (MODES[a]) startMode(a);
+    if (a === 'ev' || a === 'dd-ruta' || a === 'dd-area') {
+      const id = a === 'ev' ? 'evMenu' : a === 'dd-ruta' ? 'ddRuta' : 'ddArea';
+      const was = $(id).hidden; document.querySelectorAll('.ddm,#evMenu').forEach(x => x.hidden = true); $(id).hidden = !was; e.stopPropagation();
+    }
     if (a === 'hist') openHistory();
     if (a === 'users') openUsers();
   });
   $('evMenu').addEventListener('click', e => {
     const b = e.target.closest('[data-ev]'); if (!b) return; $('evMenu').hidden = true;
-    ({ title: openEventTitle, close: openCloseEvent, list: openEvents, import: doImport })[b.dataset.ev]();
+    ({ title: openEventTitle, close: openCloseEvent, list: openEvents, import: doImport, storage: openStorage })[b.dataset.ev]();
   });
 }
 
@@ -176,14 +181,16 @@ export function parseCoords(s) {
 
 /* ---------------- formulario de punto o figura ---------------- */
 function openForm(f) {
-  const isNew = !f.id, isPt = f.kind === 'punto';
+  const isNew = !f.id, isPt = f.kind === 'punto' || f.kind === 'texto', isTx = f.kind === 'texto', isRt = f.kind === 'tramo' || f.kind === 'alterna';
   const opt = (obj, cur) => Object.entries(obj).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(typeof v === 'string' ? v : v.l)}</option>`).join('');
   const regs = Object.values(REGIONES);
   const { el, close } = modal(`${isNew ? 'Nuevo' : 'Editar'}: ${KINDS[f.kind]}`, `
     <form class="frm grid">
-      <label class="w">Título<input name="titulo" required maxlength="140" value="${esc(f.titulo || '')}" placeholder="Ej.: Puente Sayhua, Mara"></label>
-      <label>Estado<select name="estado">${opt(ESTADOS, f.estado || 'interrumpido')}</select></label>
-      ${isPt ? `<label>Tipo de evento<select name="tipo">${opt(TIPOS, f.tipo || 'bloqueo')}</select></label>` : `<label>Tipo<input value="${esc(KINDS[f.kind])}" disabled></label>`}
+      <label class="w">${isTx ? 'Texto que se verá en el mapa' : 'Título'}<input name="titulo" required maxlength="${isTx ? 60 : 140}" value="${esc(f.titulo || '')}" placeholder="${isTx ? 'Ej.: Zona de transbordo MLB' : 'Ej.: Puente Sayhua, Mara'}"></label>
+      ${isRt ? `<div class="w rtinfo">${svg('route')}<span><b>${fmtKm(f.meta?.dist_km ?? distKm(f.geom || []))}</b>${f.meta?.dur_min ? ` · ${fmtMin(f.meta.dur_min)} aprox.` : ''}${f.meta?.routed ? ' · sigue la carretera' : ' · línea libre'}</span></div>` : ''}
+      <label>${isTx ? 'Color' : 'Estado'}<select name="estado">${opt(ESTADOS, f.estado || (isTx ? 'normal' : 'interrumpido'))}</select></label>
+      ${f.kind === 'punto' ? `<label>Tipo de evento<select name="tipo">${opt(TIPOS, f.tipo || 'bloqueo')}</select></label>` : `<label>Tipo<input value="${esc(KINDS[f.kind])}" disabled></label>`}
+      <div class="w more ${isTx ? 'tx' : ''}">
       <label class="w">Descripción<textarea name="descripcion" rows="3" maxlength="1500" placeholder="Qué pasa, cuántas personas, si hay treguas…">${esc(f.descripcion || '')}</textarea></label>
       <label>Región<select name="region"><option value="">—</option>${regs.map(r => `<option ${r === f.region ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
       <label>Distrito<input name="distrito" maxlength="120" value="${esc(f.distrito || '')}"></label>
@@ -194,8 +201,9 @@ function openForm(f) {
       <label>Vehículos detenidos<input name="detenidos" maxlength="120" value="${esc(f.detenidos || '')}" placeholder="Ej.: 7 de pasajeros · 4 de carga"></label>
       ${isPt ? `<label>Coordenadas<span class="row"><input name="coords" value="${f.lat != null ? f.lat.toFixed(6) + ', ' + f.lon.toFixed(6) : ''}" placeholder="-14.0723, -72.0683 o 14.0723S 72.0683W"><button type="button" class="btn ghost sm" data-locate>Ubicar</button></span></label>` : ''}
       <div class="w chks">
-        ${isPt ? `<label class="ck2"><input type="checkbox" name="gps" ${f.gps ? 'checked' : ''}> Coordenada GPS de foto de campo</label>` : ''}
+        ${f.kind === 'punto' ? `<label class="ck2"><input type="checkbox" name="gps" ${f.gps ? 'checked' : ''}> Coordenada GPS de foto de campo</label>` : ''}
         <label class="ck2"><input type="checkbox" name="corredor" ${f.corredor ? 'checked' : ''}> Corredor minero</label>
+      </div>
       </div>
       <p class="ferr w" hidden></p>
       <div class="w acts">${!isNew ? `<button type="button" class="btn danger" data-del="${esc(f.id)}">${svg('trash')}Quitar</button>` : ''}<span class="sp"></span><button type="button" class="btn ghost" data-cancel>Cancelar</button><button class="btn pri" type="submit">${isNew ? 'Publicar en el mapa' : 'Guardar cambios'}</button></div>
@@ -211,7 +219,7 @@ function openForm(f) {
   });
   fm.onsubmit = async e => {
     e.preventDefault(); errBox(el);
-    const b = { kind: f.kind, titulo: fm.titulo.value, estado: fm.estado.value, tipo: fm.tipo ? fm.tipo.value : 'bloqueo', descripcion: fm.descripcion.value, region: fm.region.value, distrito: fm.distrito.value, via: fm.via.value, km: fm.km.value, t: fm.t.value, t_tipo: fm.t_tipo.value, detenidos: fm.detenidos.value, corredor: fm.corredor.checked, gps: fm.gps ? fm.gps.checked : false, geom: f.geom };
+    const b = { kind: f.kind, meta: f.meta || null, titulo: fm.titulo.value, estado: fm.estado.value, tipo: fm.tipo ? fm.tipo.value : 'bloqueo', descripcion: fm.descripcion.value, region: fm.region.value, distrito: fm.distrito.value, via: fm.via.value, km: fm.km.value, t: fm.t.value, t_tipo: fm.t_tipo.value, detenidos: fm.detenidos.value, corredor: fm.corredor.checked, gps: fm.gps ? fm.gps.checked : false, geom: f.geom };
     if (isPt) { const c = parseCoords(fm.coords.value); if (!c) return errBox(el, 'Revisa las coordenadas'); b.lat = c.lat; b.lon = c.lon; }
     await submitting(fm.querySelector('button[type=submit]'), async () => {
       try {
@@ -253,52 +261,115 @@ let draw = null, temp = null;
 function showTemp(ll) { clearTemp(); temp = L.circleMarker(ll, { radius: 10, color: '#fff', weight: 3, fillColor: '#e5383b', fillOpacity: 1 }).addTo(map); map.setView(ll, Math.max(map.getZoom(), 12)); }
 function clearTemp() { if (temp) { map.removeLayer(temp); temp = null; } }
 function hint(html) { const h = $('drawBar'); h.innerHTML = html; h.hidden = !html; }
+const MODES = {
+  punto: { label: 'Punto', icon: 'pin', msg: 'Toca el mapa donde ocurre el evento' },
+  texto: { label: 'Texto', icon: 'texto', msg: 'Toca el mapa donde quieres el texto' },
+  tramo: { label: 'Tramo afectado', icon: 'route', routed: true, kind: 'tramo' },
+  alterna: { label: 'Ruta alterna', icon: 'alterna', routed: true, kind: 'alterna' },
+  linea: { label: 'Línea libre', icon: 'tramo', routed: false, kind: 'tramo' },
+  zona: { label: 'Zona', icon: 'zona', kind: 'zona' },
+  rect: { label: 'Rectángulo', icon: 'rect', kind: 'zona' },
+  circle: { label: 'Círculo', icon: 'circle', kind: 'zona' }
+};
 
-function startPick() {
-  stopDraw();
-  draw = { kind: 'punto' };
-  $('app').classList.add('picking');
-  hint(`<span>${svg('pin')}Toca el mapa donde ocurre el evento</span><button type="button" class="btn ghost sm" data-dr="coords">Escribir coordenadas</button><button type="button" class="btn ghost sm" data-dr="cancel">Cancelar</button>`);
-}
-function startDraw(kind) {
-  stopDraw();
-  draw = { kind, pts: [], layer: null };
+function startMode(mode) {
+  stopDraw(); $('evMenu').hidden = true; document.querySelectorAll('.ddm').forEach(x => x.hidden = true);
+  const M = MODES[mode]; draw = { mode, pts: [], route: null, layer: L.layerGroup().addTo(map), routed: !!M.routed, seq: 0 };
   map.doubleClickZoom.disable();
   $('app').classList.add('picking');
   updDraw();
 }
-function updDraw() {
-  const d = draw; if (!d || d.kind === 'punto') return;
-  if (d.layer) map.removeLayer(d.layer);
-  const col = d.kind === 'alterna' ? '#0891b2' : '#e5383b';
-  d.layer = L.featureGroup([
-    d.kind === 'zona' && d.pts.length > 2 ? L.polygon(d.pts, { color: col, weight: 2, fillOpacity: .15, dashArray: '6 6' }) : L.polyline(d.pts, { color: col, weight: 5, dashArray: d.kind === 'alterna' ? '10 8' : null }),
-    ...d.pts.map((p, i) => L.circleMarker(p, { radius: i === 0 ? 7 : 5, color: '#fff', weight: 2, fillColor: col, fillOpacity: 1 }))
-  ]).addTo(map);
-  const need = d.kind === 'zona' ? 3 : 2;
-  hint(`<span>${svg(d.kind)}<b>${esc(KINDS[d.kind])}</b> · toca el mapa para marcar cada vértice (${d.pts.length})</span>
-    <button type="button" class="btn ghost sm" data-dr="undo" ${d.pts.length ? '' : 'disabled'}>Deshacer</button>
+function routeColor() { return draw.mode === 'alterna' ? '#0891b2' : '#e5383b'; }
+function circlePts(c, rM, n = 72) { const out = []; for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; out.push([c[0] + (rM / 111320) * Math.sin(a), c[1] + (rM / (111320 * Math.cos(c[0] * Math.PI / 180))) * Math.cos(a)]); } return out; }
+function rectPts(a, b) { return [[a[0], a[1]], [a[0], b[1]], [b[0], b[1]], [b[0], a[1]]]; }
+function shapeNow() {
+  const d = draw, p = d.pts;
+  if (d.mode === 'rect') return p.length >= 2 ? rectPts(p[0], p[1]) : null;
+  if (d.mode === 'circle') return p.length >= 2 ? circlePts(p[0], distKm([p[0], p[1]]) * 1000) : null;
+  if (d.mode === 'zona') return p.length >= 3 ? p : null;
+  return d.route ? d.route.geom : (p.length >= 2 ? p : null);
+}
+function updDraw(hover) {
+  const d = draw; if (!d) return; const M = MODES[d.mode];
+  d.layer.clearLayers();
+  if (d.mode === 'punto' || d.mode === 'texto') { hint(`<span>${svg(M.icon)}${M.msg}</span>${d.mode === 'punto' ? '<button type="button" class="btn ghost sm" data-dr="coords">Escribir coordenadas</button>' : ''}<button type="button" class="btn ghost sm" data-dr="cancel">Cancelar</button>`); return; }
+  const col = routeColor(), p = d.pts;
+  let pts = p;
+  if ((d.mode === 'rect' || d.mode === 'circle') && p.length === 1 && hover) pts = [p[0], hover];
+  const shape = d.mode === 'rect' && pts.length >= 2 ? rectPts(pts[0], pts[1]) : d.mode === 'circle' && pts.length >= 2 ? circlePts(pts[0], distKm([pts[0], pts[1]]) * 1000) : null;
+  if (shape) L.polygon(shape, { color: '#e5383b', weight: 2, fillOpacity: .15, dashArray: '6 6' }).addTo(d.layer);
+  else if (d.mode === 'zona' && p.length > 2) L.polygon(p, { color: '#e5383b', weight: 2, fillOpacity: .15, dashArray: '6 6' }).addTo(d.layer);
+  else if (MODES[d.mode].kind !== 'zona') {
+    const g = d.route ? d.route.geom : p;
+    if (g.length > 1) {
+      L.polyline(g, { color: col, weight: 12, opacity: .2, lineCap: 'round' }).addTo(d.layer);
+      L.polyline(g, { color: '#fff', weight: 7, opacity: .95, lineCap: 'round' }).addTo(d.layer);
+      L.polyline(g, { color: col, weight: 4.5, dashArray: d.mode === 'alterna' ? '1 9' : null, lineCap: 'round' }).addTo(d.layer);
+      routeLabels(g, col, d.route ? { dist_km: d.route.dist_km, dur_min: d.route.dur_min } : null).forEach(l => l.addTo(d.layer));
+    }
+  } else if (p.length > 1) L.polyline(p, { color: '#e5383b', weight: 2, dashArray: '6 6' }).addTo(d.layer);
+  if (d.mode === 'circle' && pts.length >= 2) L.polyline([pts[0], pts[1]], { color: '#e5383b', weight: 1.5, dashArray: '4 4' }).addTo(d.layer);
+  p.forEach((q, i) => L.circleMarker(q, { radius: i === 0 ? 7 : 5.5, color: '#fff', weight: 2.5, fillColor: MODES[d.mode].kind === 'zona' ? '#e5383b' : col, fillOpacity: 1 }).addTo(d.layer));
+  const need = d.mode === 'zona' ? 3 : 2, ok = d.mode === 'rect' || d.mode === 'circle' ? p.length >= 2 : p.length >= need;
+  const info = d.mode === 'circle' && pts.length >= 2 ? ` · radio ${fmtKm(distKm([pts[0], pts[1]]))}` : d.route ? ` · ${fmtKm(d.route.dist_km)}${d.route.dur_min ? ' · ' + fmtMin(d.route.dur_min) : ''}` : '';
+  const help = d.mode === 'rect' ? 'toca dos esquinas opuestas' : d.mode === 'circle' ? 'toca el centro y luego el borde' : d.mode === 'zona' ? 'toca cada vértice del área' : p.length ? 'toca el siguiente punto de la ruta' : 'toca el punto de inicio';
+  hint(`<span>${svg(M.icon)}<b>${esc(M.label)}</b>&nbsp;· ${help}${info}${d.busy ? ' · <em>calculando…</em>' : ''}</span>
+    ${M.kind !== 'zona' && M.routed !== undefined ? `<label class="snap"><input type="checkbox" data-dr="snap" ${d.routed ? 'checked' : ''}> Seguir carretera</label>` : ''}
+    <button type="button" class="btn ghost sm" data-dr="undo" ${p.length ? '' : 'disabled'}>Deshacer</button>
     <button type="button" class="btn ghost sm" data-dr="cancel">Cancelar</button>
-    <button type="button" class="btn pri sm" data-dr="done" ${d.pts.length >= need ? '' : 'disabled'}>Terminar</button>`);
+    <button type="button" class="btn pri sm" data-dr="done" ${ok && !d.busy ? '' : 'disabled'}>Terminar</button>`);
+}
+async function reroute() {
+  const d = draw; if (!d) return;
+  if (!d.routed || d.pts.length < 2) { d.route = null; updDraw(); return; }
+  const seq = ++d.seq; d.busy = true; updDraw();
+  try {
+    const coords = d.pts.map(p => `${p[1].toFixed(6)},${p[0].toFixed(6)}`).join(';');
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`).then(x => x.json());
+    if (seq !== d.seq || draw !== d) return;
+    if (r.code !== 'Ok' || !r.routes?.length) throw new Error('sin ruta');
+    const rt = r.routes[0];
+    d.route = { geom: rt.geometry.coordinates.map(c => [c[1], c[0]]), dist_km: rt.distance / 1000, dur_min: rt.duration / 60 };
+  } catch (e) {
+    if (seq !== d.seq || draw !== d) return;
+    d.route = null; toast('No se encontró una carretera entre esos puntos; se dibuja en línea recta');
+  }
+  d.busy = false; updDraw();
 }
 function stopDraw() { if (draw?.layer) map.removeLayer(draw.layer); draw = null; hint(''); $('app').classList.remove('picking'); map.doubleClickZoom.enable(); }
-function finishDraw() { const d = draw; if (!d) return; const geom = d.pts.map(p => [p[0], p[1]]); const kind = d.kind; stopDraw(); openForm({ kind, geom, estado: kind === 'alterna' ? 'normal' : 'interrumpido' }); }
+function finishDraw() {
+  const d = draw; if (!d) return; const M = MODES[d.mode];
+  let geom = shapeNow(); if (!geom) return;
+  const meta = {};
+  if (d.mode === 'rect') meta.shape = 'rect';
+  if (d.mode === 'circle') { meta.shape = 'circle'; meta.radius_m = Math.round(distKm([d.pts[0], d.pts[1]]) * 1000); meta.center = d.pts[0]; }
+  if (M.kind !== 'zona') { meta.dist_km = Math.round((d.route ? d.route.dist_km : distKm(geom)) * 100) / 100; if (d.route) { meta.dur_min = Math.round(d.route.dur_min); meta.routed = true; } meta.waypoints = d.pts; }
+  geom = simplify(geom.map(p => [Math.round(p[0] * 1e6) / 1e6, Math.round(p[1] * 1e6) / 1e6]), 1500);
+  stopDraw();
+  openForm({ kind: M.kind, geom, meta, estado: d.mode === 'alterna' ? 'normal' : 'interrumpido' });
+}
 
 function wireDraw() {
   map.on('click', e => {
     if (!draw) return;
-    if (draw.kind === 'punto') { const ll = [e.latlng.lat, e.latlng.lng]; stopDraw(); showTemp(ll); openForm({ kind: 'punto', lat: ll[0], lon: ll[1] }); return; }
-    draw.pts.push([e.latlng.lat, e.latlng.lng]); updDraw();
+    const ll = [e.latlng.lat, e.latlng.lng];
+    if (draw.mode === 'punto' || draw.mode === 'texto') { const k = draw.mode; stopDraw(); showTemp(ll); openForm(k === 'texto' ? { kind: 'texto', lat: ll[0], lon: ll[1], estado: 'normal' } : { kind: 'punto', lat: ll[0], lon: ll[1] }); return; }
+    if ((draw.mode === 'rect' || draw.mode === 'circle') && draw.pts.length >= 2) return;
+    draw.pts.push(ll);
+    if (draw.mode === 'rect' || draw.mode === 'circle') { updDraw(); if (draw.pts.length === 2) finishDraw(); return; }
+    MODES[draw.mode].kind === 'zona' ? updDraw() : reroute();
   });
-  map.on('dblclick', () => { if (draw && draw.kind !== 'punto' && draw.pts.length >= (draw.kind === 'zona' ? 3 : 2)) finishDraw(); });
+  map.on('mousemove', e => { if (draw && (draw.mode === 'rect' || draw.mode === 'circle') && draw.pts.length === 1) updDraw([e.latlng.lat, e.latlng.lng]); });
+  map.on('dblclick', () => { if (draw && !draw.busy && shapeNow()) finishDraw(); });
   $('drawBar').addEventListener('click', e => {
-    const b = e.target.closest('[data-dr]'); if (!b) return;
+    const b = e.target.closest('[data-dr]'); if (!b || b.tagName === 'INPUT') return;
     const a = b.dataset.dr;
-    if (a === 'cancel') stopDraw();
-    if (a === 'undo') { draw.pts.pop(); updDraw(); }
+    if (a === 'cancel') { stopDraw(); clearTemp(); }
+    if (a === 'undo') { draw.pts.pop(); MODES[draw.mode].kind === 'zona' ? updDraw() : reroute(); }
     if (a === 'done') finishDraw();
     if (a === 'coords') { stopDraw(); openForm({ kind: 'punto' }); }
   });
+  $('drawBar').addEventListener('change', e => { if (e.target.dataset.dr === 'snap' && draw) { draw.routed = e.target.checked; reroute(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && draw) stopDraw(); });
 }
 
@@ -367,6 +438,39 @@ async function doImport() {
     const { n } = await api('import', { method: 'POST', body: { puntos: d.puntos, title: S.feats.length ? undefined : d.tema } });
     await reload(); toast(`${n} puntos importados`);
   } catch (err) { toast(err.message); }
+}
+
+/* ---------------- espacio de fotos ---------------- */
+let stoChecked = 0;
+export async function checkStorage(force) {
+  if (!canEdit() || (!force && Date.now() - stoChecked < 5 * 60e3)) return;
+  stoChecked = Date.now();
+  try { const st = await api('storage'); S.storage = st; const w = $('stoWarn'); w.hidden = !(st.pct >= 80); if (st.pct >= 80) w.querySelector('span').textContent = st.pct >= 98 ? `El espacio de fotos está lleno (${st.pct}%). Depura fotos para seguir subiendo.` : `El espacio de fotos está al ${st.pct}%. Es momento de depurar fotos antiguas.`; } catch {}
+}
+async function openStorage() {
+  const { el, close } = modal('Espacio de fotos', '<p class="fhint">Calculando…</p>', { wide: true });
+  const render = async st => {
+    st = st || await api('storage'); S.storage = st; const admin = S.user?.role === 'admin';
+    const mb = x => (x / 1048576).toFixed(1).replace('.', ',');
+    el.querySelector('.mdl-b').innerHTML = st.store === 'd1' ? `
+      <div class="sto"><div class="sto-h"><b>${mb(st.used)} MB</b> de ${mb(st.limit)} MB · ${st.photos} fotos</div>
+      <div class="bar"><i style="width:${Math.min(100, st.pct)}%;background:${st.pct >= 90 ? 'var(--int)' : st.pct >= 80 ? 'var(--res)' : 'var(--ok)'}"></i><span class="mk80"></span></div>
+      <p class="fhint">${st.pct >= 80 ? '<b>Superaste el 80%.</b> Depura fotos para no llegar al límite.' : 'Te avisaremos cuando llegues al 80%.'} Base de fotos separada: no ocupa espacio de tus otros proyectos.</p></div>
+      ${admin ? `<form class="frm"><h3>Depurar fotos</h3>
+        <label class="opt"><input type="radio" name="scope" value="archived" checked><span><b>Fotos de eventos archivados</b><small>Los puntos y el historial se conservan; solo se quitan sus fotos.</small></span></label>
+        <label class="opt"><input type="radio" name="scope" value="older"><span><b>Fotos con más de <input name="days" type="number" min="1" max="3650" value="30" class="days"> días</b><small>De cualquier evento, incluido el actual.</small></span></label>
+        <label class="ck2"><input type="checkbox" name="sure"> Entiendo que las fotos se borran y no se pueden recuperar</label>
+        <p class="ferr" hidden></p>
+        <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" data-c>Cerrar</button><button class="btn danger" type="submit">${svg('trash')}Depurar</button></div></form>` : '<p class="fhint">Solo el administrador puede depurar fotos.</p>'}`
+      : `<p class="fhint">${st.store === 'r2' ? `Las fotos se guardan en R2 (${st.photos} fotos).` : 'Todavía no hay un almacén de fotos conectado. En Cloudflare, crea una base D1 para fotos y conéctala con el nombre <b>FOTOS</b>.'}</p>`;
+    const f = el.querySelector('form'); if (!f) return;
+    el.querySelector('[data-c]').onclick = close;
+    f.onsubmit = async e => {
+      e.preventDefault(); errBox(f); if (!f.sure.checked) return errBox(f, 'Marca la confirmación');
+      try { const r = await api('storage/purge', { method: 'POST', body: { scope: f.scope.value, days: +f.days.value } }); toast(`${r.n} fotos depuradas`); await reload(); await render(r); checkStorage(true); } catch (err) { errBox(f, err.message); }
+    };
+  };
+  try { await render(); } catch (err) { el.querySelector('.mdl-b').innerHTML = `<p class="ferr">${esc(err.message)}</p>`; }
 }
 
 /* ---------------- historial ---------------- */

@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/overlays.css">
 <link rel="stylesheet" href="css/editor.css">
 <link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/print.css" media="print">
 </head>
 <body>
 <div class="app" id="app">
@@ -106,9 +107,23 @@
     <nav class="edbar" id="edBar" hidden aria-label="Herramientas de edición">
       <span class="ed-lab">Editar</span>
       <button type="button" data-act="punto"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><path d="M12 7v6M9 10h6"/></svg><span>Punto</span></button>
-      <button type="button" data-act="tramo"><svg viewBox="0 0 24 24"><path d="M4 19c4-1 3-7 8-8s5-6 8-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg><span>Tramo</span></button>
-      <button type="button" data-act="zona"><svg viewBox="0 0 24 24"><path d="M5 7l7-4 7 5-2 10-9 2-4-7z"/></svg><span>Zona</span></button>
-      <button type="button" data-act="alterna"><svg viewBox="0 0 24 24"><path d="M4 19c4-1 3-7 8-8s5-6 8-7" stroke-dasharray="3 3"/><path d="M17 3l3 1-1 3"/></svg><span>Ruta alterna</span></button>
+      <div class="ed-ev">
+        <button type="button" data-act="dd-ruta"><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h6"/></svg><span>Ruta</span><svg class="dd" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="ddm evmenu" id="ddRuta" hidden role="menu">
+          <button type="button" data-act="tramo"><b>Tramo afectado</b><small>Sigue la carretera · inicio y fin</small></button>
+          <button type="button" data-act="alterna"><b>Ruta alterna</b><small>Desvío o transbordo · sigue la carretera</small></button>
+          <button type="button" data-act="linea"><b>Línea libre</b><small>Trazo a mano, sin seguir vías</small></button>
+        </div>
+      </div>
+      <div class="ed-ev">
+        <button type="button" data-act="dd-area"><svg viewBox="0 0 24 24"><path d="M5 7l7-4 7 5-2 10-9 2-4-7z"/></svg><span>Área</span><svg class="dd" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="ddm evmenu" id="ddArea" hidden role="menu">
+          <button type="button" data-act="zona"><b>Polígono</b><small>Zona con la forma que dibujes</small></button>
+          <button type="button" data-act="rect"><b>Rectángulo</b><small>Dos esquinas</small></button>
+          <button type="button" data-act="circle"><b>Círculo</b><small>Radio de seguridad desde un punto</small></button>
+        </div>
+      </div>
+      <button type="button" data-act="texto"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Texto</span></button>
       <i class="sep"></i>
       <div class="ed-ev">
         <button type="button" data-act="ev"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 9h16M9 13h6"/></svg><span>Evento</span></button>
@@ -116,6 +131,7 @@
           <button type="button" data-ev="title">Editar título y subtítulo</button>
           <button type="button" data-ev="close">Terminar evento y dejar en blanco…</button>
           <button type="button" data-ev="list">Eventos anteriores</button>
+          <button type="button" data-ev="storage">Espacio de fotos y depuración</button>
           <button type="button" data-ev="import">Importar puntos del archivo de datos</button>
         </div>
       </div>
@@ -123,11 +139,15 @@
       <button type="button" data-act="users" data-admin hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M19 13.5c1.8 1 3 3.2 3 6.5"/></svg><span>Usuarios</span></button>
     </nav>
     <div class="drawbar" id="drawBar" hidden></div>
+    <div class="stowarn" id="stoWarn" hidden role="alert"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span></span><button type="button">Depurar</button></div>
+    <div class="measure" id="measure" hidden></div>
 
     <div class="fab-col tr">
       <button class="fab" id="bBase" type="button" aria-label="Mapa base" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
       <button class="fab" id="bLoc" type="button" aria-label="Mi ubicación"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
       <button class="fab acc" id="bAcc" type="button" aria-label="Cuenta" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></button>
+      <button class="fab" id="bMeasure" type="button" aria-label="Medir distancia" title="Medir distancia"><svg viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></button>
+      <button class="fab" id="bPrint" type="button" aria-label="Imprimir o guardar PDF" title="Imprimir o guardar PDF"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button>
       <button class="fab" id="bHome" type="button" aria-label="Ver todo el país"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
 

@@ -1,0 +1,11 @@
+/* Imprimir o guardar como PDF: mapa a página completa con su título */
+@page{size:A4 landscape;margin:10mm}
+body{overflow:visible!important;background:#fff}
+#printTitle{display:flex!important;align-items:baseline;gap:14px;padding:0 0 6px;font:700 18px var(--fc)}
+#printTitle span{font:500 12px var(--f);color:#5d6a7c}
+.side,.fab-col,.feed,.edbar,.drawbar,.sheet-btn,.timeline,.basepick,.stowarn,.measure,.viewban,.leaflet-control-zoom,.toast,.modal{display:none!important}
+.app{display:block!important;height:auto!important}
+.stage{position:relative!important;height:175mm!important;inset:auto!important}
+.status{left:8px!important;bottom:8px!important;top:auto!important}
+.pin::before,.pin::after{display:none!important}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}

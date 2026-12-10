@@ -67,11 +67,7 @@ export function setBase(id) {
 
 function buildPicker(avail) {
   const box = document.getElementById('baseList');
-  box.innerHTML = avail.map(b => `<button type="button" class="base" data-id="${b.id}"><span class="sw" style="background:${b.sw}"></span><b>${esc(b.name)}</b></button>`).join('') +
-    `<label class="glt"><span><b>Efecto cristal</b><small>Paneles translúcidos</small></span><input type="checkbox" id="glassT" role="switch"></label>`;
-  const gt = box.querySelector('#glassT'); let g = true; try { g = localStorage.getItem('glass') !== '0'; } catch (e) {}
-  gt.checked = g; document.getElementById('app').classList.toggle('glass', g);
-  gt.addEventListener('change', () => { document.getElementById('app').classList.toggle('glass', gt.checked); try { localStorage.setItem('glass', gt.checked ? '1' : '0'); } catch (e) {} });
+  box.innerHTML = avail.map(b => `<button type="button" class="base" data-id="${b.id}"><span class="sw" style="background:${b.sw}"></span><b>${esc(b.name)}</b></button>`).join('')
   box.addEventListener('click', e => { const t = e.target.closest('.base'); if (t) { setBase(t.dataset.id); } });
   const btn = document.getElementById('bBase'), pk = document.getElementById('basePick');
   btn.addEventListener('click', () => { const o = pk.hidden; pk.hidden = !o; btn.setAttribute('aria-expanded', o); });

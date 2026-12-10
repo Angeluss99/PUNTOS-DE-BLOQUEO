@@ -6,8 +6,8 @@ export const ESTADOS = {
   normal:       { c: '#16a34a', bg: '#e3f6ea', l: 'Tránsito normal / liberado', k: 'Normal', kp: 'Normal', rank: 4 }
 };
 export const ORDER = ['interrumpido', 'restringido', 'latente', 'programado', 'normal'];
-export const TIPOS = { bloqueo: 'Bloqueo de vía', concentracion: 'Concentración / manifestantes', huelga: 'Huelga o paro', policia: 'Presencia policial', accidente: 'Accidente', derrumbe: 'Derrumbe o huaico', anuncio: 'Anuncio / convocatoria', otro: 'Otro' };
-export const KINDS = { punto: 'Punto', tramo: 'Tramo afectado', zona: 'Zona', alterna: 'Ruta alterna' };
+export const TIPOS = { bloqueo: 'Bloqueo de vía', concentracion: 'Concentración / manifestantes', huelga: 'Huelga o paro', policia: 'Presencia policial (PNP)', control: 'Punto de control', accidente: 'Accidente', derrumbe: 'Derrumbe o huaico', transbordo: 'Zona de transbordo de personal', campamento: 'Campamento / base', salud: 'Atención médica', maquinaria: 'Maquinaria / grúa', desvio: 'Desvío', anuncio: 'Anuncio / convocatoria', otro: 'Otro' };
+export const KINDS = { punto: 'Punto', tramo: 'Tramo afectado', zona: 'Zona', alterna: 'Ruta alterna', texto: 'Texto en el mapa' };
 export const REGIONES = { amazonas: 'Amazonas', ancash: 'Áncash', apurimac: 'Apurímac', arequipa: 'Arequipa', ayacucho: 'Ayacucho', cajamarca: 'Cajamarca', callao: 'Callao', cusco: 'Cusco', huancavelica: 'Huancavelica', huanuco: 'Huánuco', ica: 'Ica', junin: 'Junín', 'la libertad': 'La Libertad', lambayeque: 'Lambayeque', lima: 'Lima', loreto: 'Loreto', 'madre de dios': 'Madre de Dios', moquegua: 'Moquegua', pasco: 'Pasco', piura: 'Piura', puno: 'Puno', 'san martin': 'San Martín', tacna: 'Tacna', tumbes: 'Tumbes', ucayali: 'Ucayali' };
 
 export const GLYPH = {
@@ -21,6 +21,18 @@ export const GLYPH = {
   policia: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/>',
   accidente: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
   derrumbe: '<path d="M3 20l6-9 4 5 3-3 5 7z"/><circle cx="16" cy="6" r="1.6"/><circle cx="19" cy="9.5" r="1.1"/>',
+  control: '<path d="M4 21V4"/><path d="M4 5h13l-2 4 2 4H4"/>',
+  transbordo: '<rect x="3" y="6" width="13" height="10" rx="2"/><path d="M16 9h3l2 3v4h-5"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="18" cy="17.5" r="1.6"/><path d="M7 11h5M10 9l2 2-2 2"/>',
+  campamento: '<path d="M3 20L12 4l9 16z"/><path d="M12 20l-3-6h6z"/>',
+  salud: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  maquinaria: '<path d="M3 17h10V11H7l-2 3H3z"/><path d="M13 13l5-6 2 1-4 6"/><circle cx="6" cy="18" r="1.8"/><circle cx="11" cy="18" r="1.8"/>',
+  desvio: '<path d="M6 21V11a5 5 0 0 1 5-5h7"/><path d="M15 3l3 3-3 3"/><path d="M6 3v4"/>',
+  texto: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+  rect: '<rect x="4" y="6" width="16" height="12" rx="1"/>',
+  circle: '<circle cx="12" cy="12" r="8"/><path d="M12 12h8"/><circle cx="12" cy="12" r="1"/>',
+  ruler: '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+  print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h6"/>',
   otro: '<circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/>',
   tramo: '<path d="M4 19c4-1 3-7 8-8s5-6 8-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="4" r="1.6"/>',
   zona: '<path d="M5 7l7-4 7 5-2 10-9 2-4-7z"/>',
@@ -59,6 +71,18 @@ export function ago(t, now) {
   const h = Math.floor(mins / 60);
   if (h < 24) return `hace ${h} h`;
   return `hace ${Math.floor(h / 24)} d`;
+}
+
+export function distKm(pts) { let d = 0; for (let i = 1; i < pts.length; i++) { const [a1, o1] = pts[i - 1], [a2, o2] = pts[i]; const R = 6371, dA = (a2 - a1) * Math.PI / 180, dO = (o2 - o1) * Math.PI / 180; const h = Math.sin(dA / 2) ** 2 + Math.cos(a1 * Math.PI / 180) * Math.cos(a2 * Math.PI / 180) * Math.sin(dO / 2) ** 2; d += 2 * R * Math.asin(Math.sqrt(h)); } return d; }
+export function fmtKm(k) { return k < 1 ? `${Math.round(k * 1000)} m` : `${k < 10 ? k.toFixed(2) : k.toFixed(1)} km`; }
+export function fmtMin(m) { if (m == null) return ''; m = Math.round(m); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; }
+export function midpoint(pts) { const tot = distKm(pts); let acc = 0; for (let i = 1; i < pts.length; i++) { const s = distKm([pts[i - 1], pts[i]]); if (acc + s >= tot / 2) { const f = s ? (tot / 2 - acc) / s : 0; return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f]; } acc += s; } return pts[0]; }
+export function simplify(pts, max = 1500) {
+  if (pts.length <= max) return pts;
+  let tol = 0.00002, out = pts;
+  const rdp = (a, e) => { if (a.length < 3) return a; let dm = 0, idx = 0; const [x1, y1] = a[0], [x2, y2] = a[a.length - 1]; for (let i = 1; i < a.length - 1; i++) { const [x, y] = a[i]; const d = Math.abs((y2 - y1) * x - (x2 - x1) * y + x2 * y1 - y2 * x1) / (Math.hypot(y2 - y1, x2 - x1) || 1e-12); if (d > dm) { dm = d; idx = i; } } return dm > e ? rdp(a.slice(0, idx + 1), e).slice(0, -1).concat(rdp(a.slice(idx), e)) : [a[0], a[a.length - 1]]; };
+  while (out.length > max) { out = rdp(pts, tol); tol *= 2; }
+  return out;
 }
 
 export function nowLocal() { const d = new Date(); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }

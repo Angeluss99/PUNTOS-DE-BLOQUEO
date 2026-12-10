@@ -27,29 +27,15 @@
 .leaflet-popup.qpop .leaflet-popup-content{margin:8px 12px;font:700 13px var(--f)}
 .pc-f:last-child:nth-child(odd):not(.w){grid-column:1/-1}
 
-/* ===== encabezado animado de la ventana ===== */
-.pc-top{position:relative;overflow:hidden;isolation:isolate}
-.pc-top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);transform:translateX(-120%);animation:shine 4.5s ease-in-out 0.4s infinite}
-@keyframes shine{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
-.pc-top::after{content:"";position:absolute;inset:0;z-index:-2;opacity:.14;pointer-events:none}
-.pc-top[data-st=interrumpido]::after{background:repeating-linear-gradient(135deg,#fff 0 9px,transparent 9px 22px);animation:stripes 1.6s linear infinite}
-.pc-top[data-st=restringido]::after{background:repeating-linear-gradient(135deg,#fff 0 6px,transparent 6px 26px)}
-.pc-top[data-st=latente]::after{background:radial-gradient(circle,#fff 1.4px,transparent 1.6px) 0 0/12px 12px}
-.pc-top[data-st=programado]::after{background:repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 16px),repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 16px)}
-.pc-top[data-st=normal]::after{background:radial-gradient(120% 90% at 100% 0,#fff,transparent 60%)}
-@keyframes stripes{to{background-position:31px 0}}
-.pc-wm{position:absolute;right:-8px;bottom:-14px;z-index:-1;opacity:.18}
-.pc-wm svg{width:92px;height:92px;stroke-width:1.6}
-.pc-top h3{text-shadow:0 1px 8px rgba(0,0,0,.18)}
-.leaflet-popup.pcard{animation:popin .22s cubic-bezier(.2,.9,.3,1.2)}
-@keyframes popin{from{opacity:0;transform:translateY(8px) scale(.96)}}
-
-/* ===== modo cristal (glassmorphism) ===== */
-.glass .leaflet-popup.pcard .leaflet-popup-content-wrapper,.glass .leaflet-popup.pcard .leaflet-popup-tip{background:rgba(255,255,255,.68);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.55)}
-.glass .pc-f{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.6)}
-.glass .pc-top{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 88%,transparent),color-mix(in srgb,var(--c) 62%,#000 20%))}
-.glass .feed,.glass .status,.glass .basepick,.glass .timeline,.glass .drawbar,.glass .fab,.glass .leaflet-control-zoom a{background:rgba(255,255,255,.58)!important;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border:1px solid rgba(255,255,255,.55)}
-.glass .fab[aria-expanded=true],.glass .fab.on{background:rgba(11,42,107,.85)!important;color:#fff}
-.glass .edbar{background:rgba(15,27,45,.72);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.14)}
-.glass .feed-b{border-top-color:rgba(255,255,255,.5)}
-.glass .fi{border-bottom-color:rgba(15,27,45,.06)}
+/* ===== encabezado de la ventana ===== */
+.pc-top{position:relative;background:var(--c);padding:14px 46px 14px 16px}
+.pc-top::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 55%,rgba(0,0,0,.08));pointer-events:none}
+.pc-row{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.pc-ic{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+.pc-ic svg{width:19px;height:19px;stroke-width:2.1}
+.pc-st{background:none;padding:0;font:700 11px var(--f);letter-spacing:.12em;opacity:.92}
+.pc-st i{display:none}
+.pc-top h3{margin:1px 0 0;font:700 18px/1.2 var(--fc);position:relative;z-index:1}
+.pc-top p{position:relative;z-index:1;margin:6px 0 0}
+.leaflet-popup.pcard{animation:popin .18s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(6px)}}

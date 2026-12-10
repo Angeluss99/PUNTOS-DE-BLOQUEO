@@ -14,13 +14,16 @@ let schemaReady = false;
 export async function ensureSchema(env) {
   if (schemaReady) return;
   await env.DB.batch(SCHEMA.trim().split(';\n').map(s => s.trim()).filter(Boolean).map(s => env.DB.prepare(s)));
+  try { await env.DB.prepare('ALTER TABLE features ADD COLUMN meta TEXT').run(); } catch (e) { /* ya existe */ }
+  if (env.FOTOS) await env.FOTOS.prepare("CREATE TABLE IF NOT EXISTS blobs (id INTEGER PRIMARY KEY AUTOINCREMENT, data BLOB NOT NULL, type TEXT NOT NULL DEFAULT 'image/jpeg', size INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
   schemaReady = true;
 }
 
 export const MAX_PHOTOS = 5;
 export const ESTADOS = ['interrumpido', 'restringido', 'latente', 'programado', 'normal'];
-export const KINDS = ['punto', 'tramo', 'zona', 'alterna'];
-export const TIPOS = ['bloqueo', 'concentracion', 'anuncio', 'huelga', 'policia', 'accidente', 'derrumbe', 'otro'];
+export const KINDS = ['punto', 'tramo', 'zona', 'alterna', 'texto'];
+export const FOTOS_LIMIT = 500 * 1024 * 1024; // 500 MB por base D1 (plan gratuito)
+export const TIPOS = ['bloqueo', 'concentracion', 'anuncio', 'huelga', 'policia', 'control', 'accidente', 'derrumbe', 'transbordo', 'campamento', 'salud', 'maquinaria', 'desvio', 'otro'];
 
 export const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
 export const fail = (msg, status = 400) => json({ error: msg }, status);
@@ -101,15 +104,16 @@ export function cleanFeature(b) {
     t: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(b.t || '') ? b.t : '',
     t_tipo: clip(b.t_tipo || 'Reporte', 40),
     gps: b.gps ? 1 : 0, corredor: b.corredor ? 1 : 0,
-    lat: null, lon: null, geom: null
+    lat: null, lon: null, geom: null, meta: null
   };
-  if (kind === 'punto') {
+  if (b.meta && typeof b.meta === 'object') { const m = JSON.stringify(b.meta); if (m.length < 4000) f.meta = m; }
+  if (kind === 'punto' || kind === 'texto') {
     const lat = Number(b.lat), lon = Number(b.lon);
     if (!(lat > -19 && lat < 1 && lon > -82.5 && lon < -68)) return { error: 'Coordenadas fuera del Perú' };
     f.lat = lat; f.lon = lon;
   } else {
     const g = Array.isArray(b.geom) ? b.geom : null;
-    if (!g || g.length < (kind === 'zona' ? 3 : 2) || g.length > 2000) return { error: 'La figura necesita más puntos' };
+    if (!g || g.length < (kind === 'zona' ? 3 : 2) || g.length > 6000) return { error: 'La figura necesita más puntos' };
     const pts = g.map(p => [Number(p[0]), Number(p[1])]);
     if (pts.some(([a, o]) => !(a > -19 && a < 1 && o > -82.5 && o < -68))) return { error: 'La figura sale del Perú' };
     f.geom = JSON.stringify(pts.map(([a, o]) => [Math.round(a * 1e6) / 1e6, Math.round(o * 1e6) / 1e6]));
