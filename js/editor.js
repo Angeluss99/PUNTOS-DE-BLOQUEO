@@ -58,6 +58,7 @@ function wireBar() {
       const was = $(id).hidden; document.querySelectorAll('.ddm,#evMenu').forEach(x => x.hidden = true); $(id).hidden = !was; e.stopPropagation();
     }
     if (a === 'hist') openHistory();
+    if (a === 'limpiar') openCloseEvent();
     if (a === 'users') openUsers();
   });
   $('evMenu').addEventListener('click', e => {
@@ -387,38 +388,39 @@ function openEventTitle() {
 
 function openCloseEvent() {
   const admin = S.user?.role === 'admin', n = S.feats.length;
-  const { el, close } = modal('Terminar este evento', `
+  const { el, close } = modal('Limpiar mapa', `
     <form class="frm">
-      <p>«<b>${esc(S.event.title)}</b>» tiene ${n} elemento${n === 1 ? '' : 's'} en el mapa. ¿Qué hacemos con él?</p>
-      <label class="opt"><input type="radio" name="mode" value="archive" checked><span><b>Archivar</b><small>Se guarda con sus puntos y fotos en «Eventos anteriores». Se puede volver a abrir.</small></span></label>
-      <label class="opt ${admin ? '' : 'dis'}"><input type="radio" name="mode" value="delete" ${admin ? '' : 'disabled'}><span><b>Borrar definitivamente</b><small>${admin ? 'Se eliminan puntos, figuras y fotos. No se puede deshacer.' : 'Solo el administrador puede borrar.'}</small></span></label>
-      <label>Nombre del próximo evento (opcional)<input name="next" maxlength="120" placeholder="Nuevo evento"></label>
-      <label class="ck2 conf" hidden><input type="checkbox" name="sure"> Entiendo que se borrará todo y no se puede recuperar</label>
+      <p>«<b>${esc(S.event.title)}</b>» tiene ${n} elemento${n === 1 ? '' : 's'}. Elige qué hacer antes de dejar el mapa en blanco:</p>
+      <label class="opt"><input type="radio" name="mode" value="archive" checked><span><b>Guardar en el historial y limpiar</b><small>El evento queda guardado con sus puntos y fotos en «Historial de eventos guardados». Se puede volver a abrir.</small></span></label>
+      <label class="opt ${admin ? '' : 'dis'}"><input type="radio" name="mode" value="delete" ${admin ? '' : 'disabled'}><span><b>Eliminar sin guardar</b><small>${admin ? 'Se borran puntos, rutas, áreas y fotos. No se puede deshacer.' : 'Solo el administrador puede eliminar sin guardar.'}</small></span></label>
+      <label>Nombre del siguiente evento (opcional)<input name="next" maxlength="120" placeholder="Nuevo evento"></label>
+      <label class="ck2 conf" hidden><input type="checkbox" name="sure"> Entiendo que se elimina todo y no se puede recuperar</label>
       <p class="ferr" hidden></p>
-      <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" data-c>Cancelar</button><button class="btn pri" type="submit">Terminar y dejar el mapa en blanco</button></div>
+      <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" data-c>Cancelar</button><button class="btn pri" type="submit">Limpiar mapa</button></div>
     </form>`);
-  const f = el.querySelector('form'), conf = el.querySelector('.conf');
+  const f = el.querySelector('form'), conf = el.querySelector('.conf'), go = f.querySelector('button[type=submit]');
   el.querySelector('[data-c]').onclick = close;
-  f.addEventListener('change', () => { conf.hidden = f.mode.value !== 'delete'; });
+  f.addEventListener('change', () => { const del = f.mode.value === 'delete'; conf.hidden = !del; go.className = del ? 'btn danger' : 'btn pri'; go.textContent = del ? 'Eliminar y limpiar' : 'Guardar y limpiar'; });
+  go.textContent = 'Guardar y limpiar';
   f.onsubmit = async e => {
     e.preventDefault(); errBox(el);
-    if (f.mode.value === 'delete' && !f.sure.checked) return errBox(el, 'Marca la confirmación para borrar');
-    await submitting(f.querySelector('button[type=submit]'), async () => {
-      try { await api('event/close', { method: 'POST', body: { mode: f.mode.value, next_title: f.next.value } }); close(); S.filters.region = null; S.filters.corredor = false; await reload(); toast(f.mode.value === 'delete' ? 'Evento borrado. Mapa en blanco.' : 'Evento archivado. Mapa en blanco.'); }
+    if (f.mode.value === 'delete' && !f.sure.checked) return errBox(el, 'Marca la confirmación para eliminar');
+    await submitting(go, async () => {
+      try { await api('event/close', { method: 'POST', body: { mode: f.mode.value, next_title: f.next.value } }); close(); S.filters.region = null; S.filters.corredor = false; await reload(); toast(f.mode.value === 'delete' ? 'Evento eliminado. Mapa en blanco.' : 'Evento guardado en el historial. Mapa en blanco.'); }
       catch (err) { errBox(el, err.message); }
     });
   };
 }
 
 async function openEvents() {
-  const { el, close } = modal('Eventos', '<div class="frm"><p class="fhint">Cargando…</p></div>', { wide: true });
+  const { el, close } = modal('Historial de eventos guardados', '<div class="frm"><p class="fhint">Cargando…</p></div>', { wide: true });
   const render = async () => {
     try {
       const { events } = await api('events'); const admin = S.user?.role === 'admin';
       el.querySelector('.mdl-b').innerHTML = `<div class="tbl">${events.map(ev => `
-        <div class="tr"><div class="td grow"><b>${esc(ev.title)}</b><small>${ev.status === 'activo' ? '<span class="pill ok">Activo</span>' : 'Archivado'} · ${ev.n} elementos · desde ${esc(ev.created_at.slice(0, 16))}${ev.closed_at ? ' hasta ' + esc(ev.closed_at.slice(0, 16)) : ''}</small></div>
+        <div class="tr"><div class="td grow"><b>${esc(ev.title)}</b><small>${ev.status === 'activo' ? '<span class="pill ok">En el mapa ahora</span>' : 'Guardado'} · ${ev.n} elementos · desde ${esc(ev.created_at.slice(0, 16))}${ev.closed_at ? ' hasta ' + esc(ev.closed_at.slice(0, 16)) : ''}</small></div>
         <div class="td acts">${ev.status === 'archivado' ? `<button type="button" class="btn ghost sm" data-v="${ev.id}">Ver</button><button type="button" class="btn ghost sm" data-r="${ev.id}">Reabrir</button>${admin ? `<button type="button" class="btn danger sm" data-x="${ev.id}">Borrar</button>` : ''}` : ''}</div></div>`).join('')}</div>
-        <p class="fhint">«Reabrir» archiva el evento activo y vuelve a activar el elegido.</p>`;
+        <p class="fhint">«Reabrir» guarda el evento actual en el historial y vuelve a poner en el mapa el elegido.</p>`;
     } catch (err) { el.querySelector('.mdl-b').innerHTML = `<p class="ferr">${esc(err.message)}</p>`; }
   };
   await render();
@@ -435,8 +437,8 @@ async function openEvents() {
 async function doImport() {
   try {
     const d = await fetch(window.APP_CONFIG.dataUrl).then(r => r.json());
-    const { n } = await api('import', { method: 'POST', body: { puntos: d.puntos, title: S.feats.length ? undefined : d.tema } });
-    await reload(); toast(`${n} puntos importados`);
+    const { n, skipped } = await api('import', { method: 'POST', body: { puntos: d.puntos, title: S.feats.length ? undefined : d.tema } });
+    await reload(); toast(n ? `${n} puntos cargados${skipped ? ` · ${skipped} ya estaban` : ''}` : 'Todos los puntos del reporte ya estaban en el mapa');
   } catch (err) { toast(err.message); }
 }
 

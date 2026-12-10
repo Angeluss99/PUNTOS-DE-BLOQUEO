@@ -1,9 +1,9 @@
 export const ESTADOS = {
-  interrumpido: { c: '#e5383b', bg: '#fde8e8', l: 'Tránsito interrumpido', k: 'Interrumpido', kp: 'Cortado', rank: 0 },
-  restringido:  { c: '#f08a00', bg: '#fff1dc', l: 'Interrumpido con treguas', k: 'Con treguas', kp: 'Tregua', rank: 1 },
-  latente:      { c: '#d9a400', bg: '#fff7d6', l: 'Riesgo latente', k: 'Latente', kp: 'Latente', rank: 2 },
-  programado:   { c: '#2563eb', bg: '#e4edff', l: 'Anunciado o programado', k: 'Programado', kp: 'Anuncio', rank: 3 },
-  normal:       { c: '#16a34a', bg: '#e3f6ea', l: 'Tránsito normal / liberado', k: 'Normal', kp: 'Normal', rank: 4 }
+  interrumpido: { c: '#e5383b', bg: '#fde8e8', l: 'Tránsito interrumpido', k: 'Interrumpido', kp: 'Cortados', rank: 0 },
+  restringido:  { c: '#f08a00', bg: '#fff1dc', l: 'Interrumpido con treguas', k: 'Con treguas', kp: 'Con tregua', rank: 1 },
+  latente:      { c: '#d9a400', bg: '#fff7d6', l: 'Riesgo latente', k: 'Latente', kp: 'Latentes', rank: 2 },
+  programado:   { c: '#2563eb', bg: '#e4edff', l: 'Anunciado o programado', k: 'Programado', kp: 'Programados', rank: 3 },
+  normal:       { c: '#16a34a', bg: '#e3f6ea', l: 'Tránsito normal / liberado', k: 'Normal', kp: 'Normales', rank: 4 }
 };
 export const ORDER = ['interrumpido', 'restringido', 'latente', 'programado', 'normal'];
 export const TIPOS = { bloqueo: 'Bloqueo de vía', concentracion: 'Concentración / manifestantes', huelga: 'Huelga o paro', policia: 'Presencia policial (PNP)', control: 'Punto de control', accidente: 'Accidente', derrumbe: 'Derrumbe o huaico', transbordo: 'Zona de transbordo de personal', campamento: 'Campamento / base', salud: 'Atención médica', maquinaria: 'Maquinaria / grúa', desvio: 'Desvío', anuncio: 'Anuncio / convocatoria', otro: 'Otro' };

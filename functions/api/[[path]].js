@@ -96,15 +96,18 @@ export async function onRequest(ctx) {
       return json({ ok: true, id: r.meta.last_row_id });
     }
     if (M === 'POST' && path === 'import') {
-      const b = await body(req); const ev = await activeEvent(env); let n = 0;
+      const b = await body(req); const ev = await activeEvent(env); let n = 0, skipped = 0;
+      const norm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      const have = new Set((await env.DB.prepare('SELECT titulo FROM features WHERE event_id = ?').bind(ev.id).all()).results.map(r => norm(r.titulo)));
       for (const p of (b.puntos || []).slice(0, 300)) {
+        if (have.has(norm(p.titulo))) { skipped++; continue; }
         const { f } = cleanFeature({ ...p, kind: 'punto', km: p.km || '', detenidos: p.detenidos || '' }); if (!f) continue;
         await env.DB.prepare('INSERT INTO features (event_id, kind, estado, tipo, titulo, descripcion, region, distrito, via, km, detenidos, t, t_tipo, lat, lon, geom, gps, corredor, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
           .bind(ev.id, f.kind, f.estado, f.tipo, f.titulo, f.descripcion, f.region, f.distrito, f.via, f.km, f.detenidos, f.t, f.t_tipo, f.lat, f.lon, null, f.gps, f.corredor, user.username).run(); n++;
       }
       if (b.title) await env.DB.prepare('UPDATE events SET title = ? WHERE id = ?').bind(String(b.title).slice(0, 120), ev.id).run();
-      await audit(env, user, 'importó puntos', `${n} puntos`);
-      return json({ ok: true, n });
+      await audit(env, user, 'cargó puntos del reporte', `${n} nuevos, ${skipped} ya estaban`);
+      return json({ ok: true, n, skipped });
     }
     if (seg[0] === 'features' && seg[1] && !seg[2]) {
       const id = +seg[1]; const old = await env.DB.prepare('SELECT * FROM features WHERE id = ?').bind(id).first(); if (!old) return fail('No existe', 404);

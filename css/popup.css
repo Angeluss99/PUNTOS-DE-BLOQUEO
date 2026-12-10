@@ -2,7 +2,7 @@
 .leaflet-popup.pcard .leaflet-popup-content{margin:0;width:300px!important;line-height:1.45}
 .leaflet-popup.pcard .leaflet-popup-close-button{top:10px!important;right:10px!important;width:28px!important;height:28px!important;border-radius:50%;background:rgba(255,255,255,.22)!important;color:#fff!important;font:400 20px/28px var(--f)!important;text-align:center}
 .pc-top{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 70%,#000));color:#fff;padding:13px 44px 13px 16px}
-.pc-st{display:inline-flex;align-items:center;gap:6px;font:700 11.5px var(--f);letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:20px}
+.pc-st{display:inline-flex;align-items:center;gap:6px;font:700 11.5px var(--f);background:rgba(255,255,255,.18);padding:3px 9px;border-radius:20px}
 .pc-st i{width:7px;height:7px;border-radius:50%;background:#fff}
 .pc-top h3{margin:8px 0 1px;font:700 19px/1.2 var(--fc)}
 .pc-top p{margin:0;font-size:13px;opacity:.88}
@@ -10,7 +10,7 @@
 .pc-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .pc-f{background:var(--bg);border-radius:10px;padding:7px 10px}
 .pc-f.w{grid-column:1/-1}
-.pc-f small{display:block;font:600 10.5px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--mut2)}
+.pc-f small{display:block;font:600 10.5px var(--f);color:var(--mut2)}
 .pc-f b{display:block;font:600 13.5px/1.3 var(--f);color:var(--ink)}
 .pc-d{margin:0 0 10px;font-size:14px;color:#2b3645}
 .pc-ph{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}

@@ -1,12 +1,12 @@
-/* VOICE: centro de monitoreo vial, sobrio y preciso
-   IDEA: consola de alertas de carretera (SUTRAN) llevada a producto
-   PICTURE: mapa satelital a pantalla completa con alertas que laten
-   COLOUR and TYPE: azul institucional, rojo/naranja/ámbar/azul por estado; Barlow
-   LAYOUT: panel lateral fijo + mapa; en celular, hoja inferior deslizable */
+/* VOICE: consola de monitoreo vial de una operación minera: formal, técnica, serena
+   IDEA: la señalética vial y el tablero de un centro de control
+   PICTURE: el mapa a pantalla completa; el resumen es una barra segmentada por estado
+   COLOUR and TYPE: azul institucional #0E2A5A, gris frío #EEF1F4, tinta #1B2430; IBM Plex Sans / Condensed
+   LAYOUT: panel lateral plegable con secciones que se abren y cierran; en celular, hoja inferior */
 :root{
   color-scheme:light;
-  --brand:#0b2a6b;--brand2:#1747b5;--brand-ink:#fff;
-  --bg:#f3f5f9;--card:#fff;--ink:#0f1b2d;--mut:#5d6a7c;--mut2:#8a95a5;--line:#e3e8ef;--line2:#eef1f6;
+  --brand:#0E2A5A;--brand2:#1F4FA8;--brand-ink:#fff;
+  --bg:#EEF1F4;--card:#fff;--ink:#1B2430;--mut:#5A6575;--mut2:#8A94A3;--line:#DFE4EA;--line2:#EDF0F4;
   --int:#e5383b;--int-bg:#fde8e8;--res:#f08a00;--res-bg:#fff1dc;--lat:#d9a400;--lat-bg:#fff7d6;--pro:#2563eb;--pro-bg:#e4edff;--ok:#16a34a;--ok-bg:#e3f6ea;
   --mine:#334155;
   --r:14px;--r-sm:10px;
@@ -14,12 +14,12 @@
   --sh2:0 6px 24px rgba(15,27,45,.14),0 2px 6px rgba(15,27,45,.08);
   --glass:#ffffff;
   --side:372px;
-  --f:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --fc:'Barlow Semi Condensed','Barlow',system-ui,sans-serif;
+  --f:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --fc:'IBM Plex Sans Condensed','IBM Plex Sans',system-ui,sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid var(--brand2);outline-offset:2px}

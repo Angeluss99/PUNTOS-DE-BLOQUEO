@@ -5,5 +5,7 @@
 #map{position:absolute;inset:0;background:#dfe7ee}
 .grab{display:none}
 .sheet-btn{display:none}
+.app{transition:grid-template-columns .22s ease}
 .app.noside{grid-template-columns:0 minmax(0,1fr)}
 .app.noside .side{visibility:hidden}
+#bSide.on svg{transform:scaleX(-1)}

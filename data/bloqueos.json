@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-10T12:24",
+ "actualizado": "2026-12-10T16:12",
  "ventana_desde": "2026-12-09T00:00",
  "tema": "Paro de mineros informales por el Reinfo",
  "puntos": [
@@ -260,13 +260,14 @@
    "t": "2026-12-10T09:07",
    "t_tipo": "Reporte",
    "detenidos": "3 de pasajeros · 4 de carga",
-   "descripcion": "Bloqueo en ambos sentidos. Corta Abancay con Chalhuanca/costa y con Andahuaylas/Ayacucho.",
+   "descripcion": "Mineros artesanales y pequeños mineros bloquean la vía Interoceánica en ambos sentidos; afecta el tránsito hacia Lima, Cusco e Ica. Policía brinda resguardo.",
    "corredor": false,
    "fuentes": [
     "c1",
     "bu",
     "d1",
-    "d2"
+    "d2",
+    "rpps"
    ]
   },
   {
@@ -274,16 +275,16 @@
    "estado": "interrumpido",
    "tipo": "bloqueo",
    "region": "Apurímac",
-   "titulo": "Puente Sayhua, Mara",
-   "via": "Vía HHR, corredor minero",
-   "km": null,
+   "titulo": "Puente Sayhua",
+   "via": "Sayhua – Conguya – Velille (vía HHR)",
+   "km": "84+200",
    "distrito": "Mara · Cotabambas",
    "lat": -14.0723,
    "lon": -72.0683,
    "gps": true,
    "t": "2026-12-10T09:31",
    "t_tipo": "Foto de campo",
-   "detenidos": null,
+   "detenidos": "4 de pasajeros · 11 de concentrado",
    "descripcion": "Unos 50 mineros informales continúan con el bloqueo del puente; la Policía constata la medida.",
    "corredor": true,
    "fuentes": [
@@ -344,13 +345,14 @@
    "lat": -14.505,
    "lon": -71.82,
    "gps": false,
-   "t": "2026-12-10T09:20",
-   "t_tipo": "Reporte de campo",
+   "t": "2026-12-10T15:50",
+   "t_tipo": "Reporte de prensa",
    "detenidos": null,
-   "descripcion": "Unos 300 mineros informales bloquean el tránsito en ambos sentidos en el desvío hacia la minera Hudbay (Constancia).",
+   "descripcion": "Mineros informales de Chumbivilcas retomaron el bloqueo del corredor minero sur y restringen el paso de vehículos de Las Bambas; la PNP estima unas 60 personas en la mañana y prioriza el diálogo. En el desvío a Hudbay se reportaron unos 300 manifestantes.",
    "corredor": true,
    "fuentes": [
-    "d3"
+    "d3",
+    "lr"
    ]
   },
   {
@@ -521,6 +523,14 @@
   "sut": {
    "titulo": "SUTRAN, mapa de alertas (10/12/2026)",
    "url": "https://alertasviales.sutran.gob.pe/"
+  },
+  "lr": {
+   "titulo": "La República, 10/12/2026 15:50",
+   "url": "https://larepublica.pe/sociedad/2026/12/10/cusco-mineros-informales-de-chumbivilcas-bloquean-corredor-vial-sur-y-restringen-paso-a-vehiculos-de-las-bambas-626170"
+  },
+  "rpps": {
+   "titulo": "RPP, 10/12/2026 11:18",
+   "url": "https://rpp.pe/peru/actualidad/abancay-mineros-artesanales-y-pequenos-mineros-bloquean-la-via-interoceanica-en-el-puente-sahuinto-noticia-1722116"
   }
  }
 }

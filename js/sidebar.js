@@ -9,7 +9,7 @@ const app = () => $('app');
 const mobile = () => matchMedia('(max-width:760px)').matches;
 
 export function initSidebar() {
-  renderRef(); wireModes(); wireSearch(); wireSheet(); renderAll();
+  renderRef(); wireModes(); wireSearch(); wireSheet(); wireGroups(); renderAll();
   on('filters', () => { renderKpis(); renderEstado(); renderRegion(); renderList(); });
   on('data', renderAll);
   on('photos', renderList);
@@ -24,15 +24,16 @@ const inTime = p => !S.time || p._t <= S.time;
 const base = p => inTime(p) && (!S.filters.corredor || p.corredor);
 
 function renderKpis() {
-  $('kpis').innerHTML = ORDER.map(k => {
-    const st = ESTADOS[k], n = S.feats.filter(p => p.estado === k && base(p) && (!S.filters.region || S.filters.region.has(p.region))).length;
-    return `<button type="button" class="kpi" data-k="${k}" aria-pressed="${S.filters.estado.has(k)}" style="--kb:${st.bg};--kc:${st.c}"><b>${n}</b><span>${st.kp}</span></button>`;
-  }).join('');
-  $('kpis').onclick = e => { const b = e.target.closest('.kpi'); if (!b) return; toggleEstado(b.dataset.k, e.shiftKey || e.metaKey); };
+  const cnt = k => S.feats.filter(p => p.estado === k && base(p) && (!S.filters.region || S.filters.region.has(p.region))).length;
+  const n = ORDER.map(cnt), tot = n.reduce((x, y) => x + y, 0);
+  $('sumTotal').innerHTML = `<b>${tot}</b>${tot === 1 ? 'elemento en el mapa' : 'elementos en el mapa'}`;
+  $('sumBar').innerHTML = ORDER.map((k, i) => n[i] ? `<button type="button" data-k="${k}" aria-pressed="${S.filters.estado.has(k)}" style="--c:${ESTADOS[k].c};flex:${n[i]}" title="${esc(ESTADOS[k].l)}: ${n[i]}" aria-label="${esc(ESTADOS[k].l)}: ${n[i]}"></button>` : '').join('');
+  $('kpis').innerHTML = ORDER.map((k, i) => `<button type="button" class="kpi" data-k="${k}" aria-pressed="${S.filters.estado.has(k)}" style="--c:${ESTADOS[k].c}"><i></i><b>${n[i]}</b><span>${ESTADOS[k].kp}</span></button>`).join('');
+  const click = e => { const b = e.target.closest('[data-k]'); if (!b) return; toggleEstado(b.dataset.k, e.shiftKey || e.metaKey); };
+  $('kpis').onclick = click; $('sumBar').onclick = click;
   const nCor = S.feats.filter(p => p.corredor && (p.estado === 'interrumpido' || p.estado === 'restringido') && inTime(p)).length;
-  $('nCor').textContent = nCor + ' cortes';
-  const total = S.feats.filter(visible).length;
-  $('sheetN').textContent = total;
+  $('nCor').textContent = nCor === 1 ? '1 corte' : nCor + ' cortes';
+  $('sheetN').textContent = S.feats.filter(visible).length;
 }
 
 function toggleEstado(k, only) {
@@ -134,6 +135,20 @@ function wireSearch() {
   qr.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) pick(items[+b.dataset.i]); });
   qx.addEventListener('click', () => { q.value = ''; qx.hidden = true; qr.hidden = true; q.focus(); });
   document.addEventListener('click', e => { if (!e.target.closest('.search')) qr.hidden = true; });
+}
+
+function wireGroups() {
+  let shut = {}; try { shut = JSON.parse(localStorage.getItem('secciones') || '{}'); } catch (e) {}
+  document.querySelectorAll('.grp[data-sec]').forEach(g => {
+    const t = g.querySelector('.grp-t'), k = g.dataset.sec;
+    const set = v => { g.classList.toggle('shut', v); t.setAttribute('aria-expanded', !v); };
+    set(!!shut[k]);
+    t.addEventListener('click', () => { const v = !g.classList.contains('shut'); set(v); shut[k] = v; try { localStorage.setItem('secciones', JSON.stringify(shut)); } catch (e) {} });
+  });
+  const bs = $('bSide');
+  const setSide = v => { app().classList.toggle('noside', v); bs.classList.toggle('on', v); bs.setAttribute('aria-label', v ? 'Mostrar panel' : 'Ocultar panel'); setTimeout(() => map.invalidateSize(), 220); };
+  bs.addEventListener('click', () => { const v = !app().classList.contains('noside'); setSide(v); try { localStorage.setItem('panel', v ? '0' : '1'); } catch (e) {} });
+  try { if (localStorage.getItem('panel') === '0' && !mobile()) setSide(true); } catch (e) {}
 }
 
 export function sheet(open) {

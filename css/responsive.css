@@ -16,6 +16,7 @@
   .status{top:calc(12px + env(safe-area-inset-top));bottom:auto;left:12px;padding:6px 10px}
   .status .st-ic{display:none}
   .fab-col.tr{top:calc(12px + env(safe-area-inset-top));right:12px}
+  #bSide{display:none}
   .basepick{right:64px;top:calc(12px + env(safe-area-inset-top))}
   .leaflet-bottom.leaflet-right .leaflet-control-zoom{display:none}
   .timeline{bottom:calc(76px + env(safe-area-inset-bottom))}
