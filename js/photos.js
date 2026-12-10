@@ -29,7 +29,7 @@ async function shrink(file, max = 1600, q = 0.82) {
 const server = () => S.mode === 'server';
 
 export const Photos = {
-  canAdd() { return server() ? canEdit() : true; },
+  canAdd() { return server() && canEdit(); },
   async init() {
     if (server()) return;
     db = await open();

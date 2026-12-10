@@ -62,11 +62,12 @@ function wireBar() {
 }
 
 /* ---------------- ventanas modales ---------------- */
-function modal(title, html, { wide = false } = {}) {
+function modal(title, html, { wide = false, auth = false } = {}) {
   const root = $('modal');
-  root.innerHTML = `<div class="mdl-c ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><h2>${esc(title)}</h2><button type="button" class="mdl-x" aria-label="Cerrar">×</button></header><div class="mdl-b">${html}</div></div>`;
+  root.classList.toggle('auth', auth);
+  root.innerHTML = auth ? `<div class="mdl-c authc" role="dialog" aria-modal="true" aria-label="${esc(title)}"><button type="button" class="mdl-x" aria-label="Cerrar">×</button><div class="au-h"><img src="assets/logo.svg" alt="" width="52" height="52"><h2>${esc(title)}</h2><p>Monitor de eventos viales · Perú</p></div><div class="mdl-b">${html}</div></div>` : `<div class="mdl-c ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><h2>${esc(title)}</h2><button type="button" class="mdl-x" aria-label="Cerrar">×</button></header><div class="mdl-b">${html}</div></div>`;
   root.hidden = false;
-  const close = () => { root.hidden = true; root.innerHTML = ''; };
+  const close = () => { root.hidden = true; root.innerHTML = ''; root.classList.remove('auth'); };
   root.querySelector('.mdl-x').onclick = close;
   root.onclick = e => { if (e.target === root) close(); };
   const esc_ = e => { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc_); } };
@@ -78,15 +79,16 @@ const errBox = (el, msg) => { const e = el.querySelector('.ferr'); e.textContent
 async function submitting(btn, fn) { btn.disabled = true; const t = btn.textContent; btn.textContent = 'Guardando…'; try { await fn(); } finally { btn.disabled = false; btn.textContent = t; } }
 
 function openLogin() {
-  const { el, close } = modal('Ingresar al modo editor', `
-    <form class="frm" autocomplete="on">
-      <label>Usuario<input name="username" required autocomplete="username" autocapitalize="none"></label>
-      <label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label>
+  const { el, close } = modal('Acceso de editores', `
+    <form class="frm au" autocomplete="on">
+      <label class="fl"><span>Usuario</span><span class="iw">${svg('user')}<input name="username" required autocomplete="username" autocapitalize="none" spellcheck="false"></span></label>
+      <label class="fl"><span>Contraseña</span><span class="iw">${svg('lock')}<input name="password" type="password" required autocomplete="current-password"><button type="button" class="eye" aria-label="Mostrar contraseña">${svg('eye')}</button></span></label>
+      <p class="caps" hidden>Bloq Mayús está activado</p>
       <p class="ferr" hidden></p>
-      <button class="btn pri" type="submit">Ingresar</button>
-      <p class="fhint">Solo los usuarios creados por el administrador pueden editar. Quien no ingresa ve el mapa sin poder cambiarlo.</p>
-    </form>`);
-  const f = el.querySelector('form');
+      <button class="btn go" type="submit">Ingresar</button>
+      <p class="fhint">Solo usuarios autorizados por el administrador. Sin ingresar, el mapa se ve pero no se puede cambiar.</p>
+    </form>`, { auth: true });
+  const f = el.querySelector('form'); authFx(f);
   f.onsubmit = async e => {
     e.preventDefault(); errBox(el);
     await submitting(f.querySelector('button'), async () => {
@@ -97,8 +99,8 @@ function openLogin() {
 }
 
 function openSetup() {
-  const { el, close } = modal('Crear la cuenta de administrador', `
-    <form class="frm">
+  const { el, close } = modal('Crear administrador', `
+    <form class="frm au">
       <p class="fhint">Primera vez: crea tu cuenta. Necesitas la <b>clave de instalación</b> (SETUP_KEY) que pusiste en Cloudflare.</p>
       <label>Clave de instalación<input name="key" type="password" required autocomplete="off"></label>
       <label>Usuario<input name="username" required autocapitalize="none" placeholder="por ejemplo: jmontes"></label>
@@ -106,9 +108,9 @@ function openSetup() {
       <label>Contraseña<input name="password" type="password" required autocomplete="new-password" minlength="10"></label>
       <label>Repite la contraseña<input name="password2" type="password" required autocomplete="new-password"></label>
       <p class="ferr" hidden></p>
-      <button class="btn pri" type="submit">Crear administrador</button>
-    </form>`);
-  const f = el.querySelector('form');
+      <button class="btn go" type="submit">Crear administrador</button>
+    </form>`, { auth: true });
+  const f = el.querySelector('form'); authFx(f);
   f.onsubmit = async e => {
     e.preventDefault(); errBox(el);
     if (f.password.value !== f.password2.value) return errBox(el, 'Las contraseñas no coinciden');
@@ -139,6 +141,12 @@ function openPassword() {
       catch (err) { errBox(el, err.message); }
     });
   };
+}
+
+function authFx(f) {
+  f.querySelectorAll('.eye').forEach(b => b.addEventListener('click', () => { const i = b.parentElement.querySelector('input'); const sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.classList.toggle('on', sh); b.setAttribute('aria-label', sh ? 'Ocultar contraseña' : 'Mostrar contraseña'); }));
+  const caps = f.querySelector('.caps');
+  f.addEventListener('keyup', e => { if (caps && e.getModifierState) caps.hidden = !e.getModifierState('CapsLock'); });
 }
 
 /* ---------------- ubicar distrito y región automáticamente ---------------- */

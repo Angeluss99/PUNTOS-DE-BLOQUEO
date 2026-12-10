@@ -61,3 +61,49 @@
 .lbb .del{border-color:#ff8a8a;color:#ffb3b3}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:3100;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ===== actividad en vivo (estilo centro de monitoreo) ===== */
+.fi{grid-template-columns:34px minmax(0,1fr) 24px;align-items:start;position:relative}
+.fi .ci{width:34px;height:34px;border-radius:10px;background:var(--cb);color:var(--c)}
+.fi .ci svg{width:18px;height:18px}
+.fi .ft small{color:var(--mut);letter-spacing:.08em}
+.fi .ft b{font:700 13.5px/1.3 var(--fc);text-transform:uppercase;letter-spacing:.01em;margin:2px 0 4px}
+.fm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.fp{background:var(--cb);color:var(--c);font-weight:700;border-radius:20px;padding:1px 8px}
+.fx{border:0;background:none;color:var(--mut2);font-size:18px;line-height:1;width:24px;height:24px;border-radius:6px;cursor:pointer}
+.fx:hover{background:rgba(15,27,45,.06);color:var(--ink)}
+.fclr,.fall{display:block;width:100%;border:0;background:none;padding:11px;font:700 12px var(--f);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);cursor:pointer}
+.fall{display:inline;width:auto;padding:0;color:var(--brand2);text-transform:none;letter-spacing:0;font-size:13px}
+.fclr:hover{color:var(--ink)}
+.fi{animation:fin .45s ease both}
+@keyframes fin{from{opacity:0;transform:translateY(-6px)}}
+
+/* ===== tarjeta de alerta con lluvia ===== */
+.hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:calc(100% - 28px);margin:10px 14px 0;border:0;border-radius:var(--r);padding:14px;text-align:left;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0b1730,#12264d 60%,#1c3a73)}
+.hero[hidden]{display:none}
+.rain{position:absolute;inset:-40% -10%;pointer-events:none;opacity:.55;
+  background-image:repeating-linear-gradient(100deg,transparent 0 11px,rgba(160,200,255,.55) 11px 12px,transparent 12px 23px),repeating-linear-gradient(100deg,transparent 0 17px,rgba(160,200,255,.35) 17px 18px,transparent 18px 37px);
+  background-size:60px 46px,90px 70px;animation:rain .7s linear infinite;mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
+@keyframes rain{to{background-position:-14px 46px,-21px 70px}}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 120% at 0 50%,rgba(229,56,59,.35),transparent 60%);pointer-events:none}
+.hero-ic{position:relative;z-index:1;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(229,56,59,.9);flex:none;box-shadow:0 0 0 0 rgba(229,56,59,.6);animation:hb 2s infinite}
+@keyframes hb{70%{box-shadow:0 0 0 10px rgba(229,56,59,0)}100%{box-shadow:0 0 0 0 rgba(229,56,59,0)}}
+.hero-ic svg{width:20px;height:20px}
+.hero-tx{position:relative;z-index:1;flex:1}
+.hero-tx b{display:block;font:700 15.5px/1.2 var(--fc)}
+.hero-tx small{display:block;font-size:12.5px;opacity:.8;margin-top:2px}
+.hero-go{position:relative;z-index:1;width:20px;height:20px;opacity:.75;flex:none}
+
+/* ===== tono del satélite ===== */
+.tl-sat{filter:saturate(.88) contrast(1.06) brightness(.97)}
+.zmid .tl-sat{filter:saturate(.8) contrast(1.08) brightness(.95) hue-rotate(-4deg)}
+.zfar .tl-sat{filter:saturate(.62) contrast(1.14) brightness(.9) hue-rotate(-8deg)}
+
+/* ===== interruptor cristal ===== */
+.glt{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding:10px 8px 2px;cursor:pointer}
+.glt b{display:block;font-size:14px}.glt small{display:block;font-size:12px;color:var(--mut)}
+.glt input{appearance:none;width:42px;height:24px;border-radius:12px;background:#cbd3de;position:relative;cursor:pointer;transition:.2s;flex:none}
+.glt input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
+.glt input:checked{background:var(--brand2)}.glt input:checked::after{left:21px}
+
+.fi .fm{display:flex}.fi .fp{display:inline-block;width:auto;font-size:11.5px}.fi .fm>span:last-child{display:inline}

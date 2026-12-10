@@ -96,7 +96,7 @@ function popupHTML(p) {
   const wa = `*${p.titulo}*${p.region ? ` (${p.region})` : ''}\n${st.l}${p.t ? ' · ' + fmtT(p.t) : ''}\n${p.descripcion || ''}\n${url}`;
   const canAdd = Photos.canAdd() && ph.length < S.maxPhotos;
   return `<div style="--c:${st.c}">
-   <div class="pc-top"><span class="pc-st"><i></i>${p.kind === 'punto' ? st.k : esc(KINDS[p.kind]) + ' · ' + st.k}</span><h3>${esc(p.titulo)}</h3><p>${esc(p.region || S.event.title || '')}${p.corredor ? ' · Corredor minero' : ''}</p></div>
+   <div class="pc-top" data-st="${esc(p.estado)}"><span class="pc-wm">${svg(p.kind === 'punto' ? (p.tipo || 'otro') : p.kind)}</span><span class="pc-st"><i></i>${p.kind === 'punto' ? st.k : esc(KINDS[p.kind]) + ' · ' + st.k}</span><h3>${esc(p.titulo)}</h3><p>${esc(p.region || S.event.title || '')}${p.corredor ? ' · Corredor minero' : ''}</p></div>
    <div class="pc-b">
     ${facts.length ? `<div class="pc-facts">${facts.map(([k, v, w]) => `<div class="pc-f ${w}"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
     ${p.descripcion ? `<p class="pc-d">${esc(p.descripcion)}</p>` : ''}
@@ -106,6 +106,6 @@ function popupHTML(p) {
      <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(wa)}" target="_blank" rel="noopener">${svg('wa')}Compartir</a>
     </div>
     ${edit ? `<div class="pc-act ed"><button type="button" class="btn ghost" data-edit="${esc(p.id)}">${svg('edit')}Editar</button><button type="button" class="btn danger" data-del="${esc(p.id)}">${svg('trash')}Quitar</button></div>` : ''}
-    ${Photos.canAdd() ? `<p class="pc-note">${ph.length}/${S.maxPhotos} fotos${S.mode === 'static' ? ' · se guardan en este dispositivo' : ''}${edit && p.kind === 'punto' ? ' · arrastra el ícono para moverlo' : ''}</p>` : ''}
+    ${Photos.canAdd() ? `<p class="pc-note">${ph.length}/${S.maxPhotos} fotos${p.kind === 'punto' ? ' · arrastra el ícono para moverlo' : ''}</p>` : ''}
    </div></div>`;
 }

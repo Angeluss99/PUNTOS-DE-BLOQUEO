@@ -1,11 +1,53 @@
 {
- "actualizado": "2026-12-10T10:00",
+ "actualizado": "2026-12-10T12:24",
  "ventana_desde": "2026-12-09T00:00",
  "tema": "Paro de mineros informales por el Reinfo",
  "puntos": [
   {
-   "id": "la-libertad-cerro-blanco-laredo",
+   "id": "huancavelica-puente-rumichaca-pilpichaca",
    "estado": "interrumpido",
+   "tipo": "bloqueo",
+   "region": "Huancavelica",
+   "titulo": "Puente Rumichaca, Pilpichaca",
+   "via": "PE-28A Vía Los Libertadores",
+   "km": "195+840",
+   "distrito": "Pilpichaca · Huaytará",
+   "lat": -13.27,
+   "lon": -75.03,
+   "gps": false,
+   "t": "2026-12-10T12:24",
+   "t_tipo": "Alerta SUTRAN",
+   "detenidos": null,
+   "descripcion": "Bloqueo del puente Rumichaca; tránsito interrumpido.",
+   "corredor": false,
+   "fuentes": [
+    "sut"
+   ]
+  },
+  {
+   "id": "junin-km-173-la-oroya",
+   "estado": "restringido",
+   "tipo": "concentracion",
+   "region": "Junín",
+   "titulo": "Km 173+800, La Oroya",
+   "via": "PE-22 Carretera Central",
+   "km": "173+800",
+   "distrito": "La Oroya · Yauli",
+   "lat": -11.535,
+   "lon": -75.92,
+   "gps": false,
+   "t": "2026-12-10T12:13",
+   "t_tipo": "Alerta SUTRAN",
+   "detenidos": null,
+   "descripcion": "Manifestación de mineros artesanales; tránsito restringido.",
+   "corredor": false,
+   "fuentes": [
+    "sut"
+   ]
+  },
+  {
+   "id": "la-libertad-cerro-blanco-laredo",
+   "estado": "normal",
    "tipo": "bloqueo",
    "region": "La Libertad",
    "titulo": "Cerro Blanco, Laredo",
@@ -15,10 +57,10 @@
    "lat": -8.05,
    "lon": -78.88,
    "gps": false,
-   "t": "2026-12-10T08:42",
+   "t": "2026-12-10T10:46",
    "t_tipo": "Alerta SUTRAN",
    "detenidos": null,
-   "descripcion": "Concentración de mineros impide el tránsito en ambos sentidos. PNP vigila la zona.",
+   "descripcion": "Concentración de mineros artesanales en el km 21; SUTRAN reporta tránsito normal.",
    "corredor": false,
    "fuentes": [
     "c1",
@@ -475,6 +517,10 @@
   "d3": {
    "titulo": "Reporte de campo con fotos GPS",
    "url": null
+  },
+  "sut": {
+   "titulo": "SUTRAN, mapa de alertas (10/12/2026)",
+   "url": "https://alertasviales.sutran.gob.pe/"
   }
  }
 }
